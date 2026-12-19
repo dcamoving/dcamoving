@@ -21,12 +21,12 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "DCA Moving — Toronto's Top-Rated Movers | 5.0 ★ Google Reviews",
   description:
-    "DCA Moving is Toronto's top-rated owner-operated moving company. 5.0 stars on Google with 150+ reviews. Free in-home estimates and moving quotes. Zero-damage guarantee. Call (416) 832-7474.",
+    "DCA Moving is Toronto's top-rated owner-operated moving company. 5.0 stars on Google with 200+ reviews. Free in-home estimates and moving quotes. Zero-damage guarantee. Call (416) 832-7474.",
   keywords: ["Toronto movers", "moving company", "moving quote", "moving estimate", "GTA movers", "local movers", "DCA moving"],
   openGraph: {
     title: "DCA Moving — Toronto's Top-Rated Movers",
     description:
-      'Owner-operated. 5.0★ on Google. 150+ reviews. Zero-damage guarantee. Free in-home estimates and moving quotes by Denis himself. Serving Toronto & the GTA.',
+      'Owner-operated. 5.0★ on Google. 200+ reviews. Zero-damage guarantee. Free in-home estimates and moving quotes by Denis himself. Serving Toronto & the GTA.',
     url: 'https://dcamoving.com',
     siteName: 'DCA Moving',
     images: [
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "DCA Moving — Toronto's Top-Rated Movers",
     description:
-      'Owner-operated. 5.0★ on Google. 150+ reviews. Zero-damage guarantee. Free in-home estimates and moving quotes.',
+      'Owner-operated. 5.0★ on Google. 200+ reviews. Zero-damage guarantee. Free in-home estimates and moving quotes.',
     images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&h=630&fit=crop'],
   },
 };
@@ -80,7 +80,7 @@ export default function RootLayout({
       ratingValue: '5.0',
       bestRating: '5',
       worstRating: '1',
-      ratingCount: '150',
+      ratingCount: '200',
     },
     priceRange: '$$',
     openingHours: 'Mo-Sa 08:00-20:00',
@@ -103,7 +103,7 @@ export default function RootLayout({
       'Ottawa',
     ],
     description:
-      "Toronto's top-rated owner-operated moving company. 5.0 stars on Google with 150+ reviews. Free in-home estimates and moving quotes, zero-damage guarantee, transparent pricing.",
+      "Toronto's top-rated owner-operated moving company. 5.0 stars on Google with 200+ reviews. Free in-home estimates and moving quotes, zero-damage guarantee, transparent pricing.",
   };
 
   return (

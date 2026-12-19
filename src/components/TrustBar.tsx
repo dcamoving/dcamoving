@@ -28,7 +28,7 @@ export default function TrustBar() {
               </svg>
             ))}
           </span>
-          5.0 &middot; 150+ Reviews
+          5.0 &middot; 200+ Reviews
         </div>
         <div className="trust-bar__item">
           <svg viewBox="0 0 24 24" fill="none" stroke="#0B2545" strokeWidth="2" aria-hidden="true">

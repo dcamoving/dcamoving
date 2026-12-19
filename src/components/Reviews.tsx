@@ -105,7 +105,7 @@ export default function Reviews() {
                 fill="#EA4335"
               />
             </svg>
-            Read 150+ Reviews on Google
+            Read 200+ Reviews on Google
           </a>
         </div>
       </div>

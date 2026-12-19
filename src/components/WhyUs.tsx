@@ -2,7 +2,7 @@ export default function WhyUs() {
   const reasons = [
     {
       title: '5.0 ★ on Google',
-      desc: '150+ verified reviews from real Toronto families. Not one review below five stars. That kind of consistency takes obsession.',
+      desc: '200+ verified reviews from real Toronto families. Not one review below five stars. That kind of consistency takes obsession.',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
@@ -55,7 +55,7 @@ export default function WhyUs() {
         <div className="reveal" style={{ textAlign: 'center' }}>
           <span className="section-label">Why DCA</span>
           <h2 id="why-heading" className="section-title" style={{ color: '#fff' }}>
-            150+ Five-Star Reviews Didn&apos;t Happen by Accident
+            200+ Five-Star Reviews Didn&apos;t Happen by Accident
           </h2>
           <p
             className="section-subtitle"

@@ -138,7 +138,7 @@ export default function Footer() {
                 </svg>
               ))}
             </span>
-            &nbsp;5.0 on Google &middot; 150+ Reviews
+            &nbsp;5.0 on Google &middot; 200+ Reviews
           </a>
         </div>
       </div>

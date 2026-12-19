@@ -28,7 +28,7 @@ export default function About() {
             </p>
             <div className="about__quote">
               &quot;Denis answers the phone. Denis quotes your move. Denis shows up. That&apos;s not
-              a tagline — it&apos;s how we&apos;ve earned 150+ five-star reviews.&quot;
+              a tagline — it&apos;s how we&apos;ve earned 200+ five-star reviews.&quot;
             </div>
             <p>
               It&apos;s this personal touch — the same person from first call to final box — that

@@ -29,7 +29,7 @@ export default function Hero() {
               </svg>
             ))}
           </span>
-          <span className="hero__badge-text">5.0 on Google &middot; 150+ Reviews</span>
+          <span className="hero__badge-text">5.0 on Google &middot; 200+ Reviews</span>
         </a>
 
         <h1 className="hero__title">
