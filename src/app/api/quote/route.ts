@@ -1,5 +1,11 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { verifyHumanToken } from '@/lib/human-check';
+import {
+  isRequestRateLimited,
+  recordRateLimit,
+  RATE_LIMIT_ERROR_MESSAGE,
+} from '@/lib/rate-limit';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -8,11 +14,33 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const data = Object.fromEntries(formData.entries());
 
-    // Generate HTML string from all form fields dynamically
+    // Honeypot check: silently succeed without sending email if bot filled hidden field
+    if (typeof data.Website_URL === 'string' && data.Website_URL.trim().length > 0) {
+      return NextResponse.json(
+        { message: 'Estimate request received successfully!' },
+        { status: 200 },
+      );
+    }
+
+    // 12-hour per-IP & cooldown-cookie rate limit
+    if (await isRequestRateLimited(request)) {
+      return NextResponse.json({ error: RATE_LIMIT_ERROR_MESSAGE }, { status: 429 });
+    }
+
+    // Verify server-signed human check token
+    if (!verifyHumanToken(data.Human_Check_Token)) {
+      return NextResponse.json(
+        { error: 'Please complete the human verification check before submitting.' },
+        { status: 400 },
+      );
+    }
+
+    // Generate HTML string from user-facing form fields only
     const emailHtml = Object.entries(data)
+      .filter(([key]) => key !== 'Human_Check_Token' && key !== 'Website_URL')
       .map(
         ([key, value]) =>
-          `<strong>${key.replace('_', ' ')}:</strong> <p>${value || 'Not provided'}</p>`,
+          `<strong>${key.replace(/_/g, ' ')}:</strong> <p>${value || 'Not provided'}</p>`,
       )
       .join('<br/>');
 
@@ -88,10 +116,12 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       { message: 'Estimate request received successfully!', data: emailData },
       { status: 200 },
     );
+    await recordRateLimit(request, response);
+    return response;
   } catch (error) {
     console.error('Error parsing estimate request:', error);
     return NextResponse.json({ error: 'Failed to process request' }, { status: 500 });

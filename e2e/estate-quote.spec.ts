@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { completeSlideToVerify } from './helpers/human-check';
 
 test.describe('Estate Consultation Form', () => {
   test('should successfully complete the estate consultation form on the white-glove page', async ({ page }) => {
@@ -14,6 +15,10 @@ test.describe('Estate Consultation Form', () => {
     const form = page.locator('form:has-text("Request a Private Consultation")');
     await form.waitFor({ state: 'visible' });
 
+    // Submit should be disabled before completing human verification
+    const submitBtn = form.locator('button[type="submit"]');
+    await expect(submitBtn).toBeDisabled();
+
     // Take a screenshot of the initial state
     await page.screenshot({ path: 'screenshots/estate-form-initial.png' });
 
@@ -27,11 +32,15 @@ test.describe('Estate Consultation Form', () => {
     await form.locator('input[name="Target_Date"]').fill('Next Month');
     await form.locator('textarea[name="Additional_Context"]').fill('Needs custom crating for a grand piano and 3 paintings.');
 
+    // Complete Slide-to-Verify human check
+    await completeSlideToVerify(page, form);
+    await expect(submitBtn).toBeEnabled();
+
     // Take a screenshot before submitting
     await page.screenshot({ path: 'screenshots/estate-form-filled.png' });
 
     // Submit the form
-    await form.locator('button[type="submit"]').click();
+    await submitBtn.click();
 
     // Verify Success State
     const successMessage = page.locator('h3:has-text("Request Received")');

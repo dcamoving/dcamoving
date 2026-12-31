@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { completeSlideToVerify } from './helpers/human-check';
 
 test.describe('Homepage Structural Integrity', () => {
   test('all core sections should render successfully', async ({ page }) => {
@@ -55,6 +56,9 @@ test.describe('Homepage Structural Integrity', () => {
     await bottomForm.locator('input[name="Move_To"]').fill('456 Bottom Ave');
     await bottomForm.locator('input[name="Move_Date"]').fill('2027-02-02');
     await bottomForm.locator('button:has-text("Continue")').click();
+
+    // Human check gate
+    await completeSlideToVerify(page, bottomForm);
 
     // Step 2
     const sizeButton = bottomForm.locator('button:has-text("Office")');

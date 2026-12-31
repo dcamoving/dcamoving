@@ -1,28 +1,49 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [openedPath, setOpenedPath] = useState<string | null>(null);
+  const pathname = usePathname();
+  const isMobileNavOpen = openedPath === pathname;
+
+  const closeMenu = useCallback(() => {
+    setOpenedPath(null);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = isMobileNavOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileNavOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMenu();
+    };
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) closeMenu();
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [closeMenu]);
 
   const toggleMenu = () => {
-    setIsMobileNavOpen(!isMobileNavOpen);
-    document.body.style.overflow = !isMobileNavOpen ? 'hidden' : '';
-  };
-
-  const closeMenu = () => {
-    setIsMobileNavOpen(false);
-    document.body.style.overflow = '';
+    setOpenedPath((prev) => (prev === pathname ? null : pathname));
   };
 
   return (
@@ -81,7 +102,7 @@ export default function Header() {
             </Link>
             <button
               className={`hamburger ${isMobileNavOpen ? 'is-open' : ''}`}
-              aria-label="Open navigation menu"
+              aria-label={isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isMobileNavOpen}
               onClick={toggleMenu}
             >
@@ -126,6 +147,7 @@ export default function Header() {
             href="tel:+14168327474"
             className="btn btn--primary"
             style={{ justifyContent: 'center' }}
+            onClick={closeMenu}
           >
             <svg
               width="18"

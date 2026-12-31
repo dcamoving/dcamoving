@@ -24,7 +24,7 @@ export async function POST(request: Request) {
       }
 
       // Re-package and forward the email to the Gmail inbox
-      const { data: sendData, error: sendError } = await resend.emails.send({
+      const { error: sendError } = await resend.emails.send({
         from: 'DCA Moving <hello@dcamoving.ca>',
         to: ['dcamoving@gmail.com'],
         replyTo: fullEmail.from,

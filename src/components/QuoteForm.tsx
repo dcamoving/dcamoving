@@ -1,24 +1,45 @@
 'use client';
 
 import { useState } from 'react';
+import SlideToVerify from '@/components/SlideToVerify';
 
 export default function QuoteForm() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [humanToken, setHumanToken] = useState('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!humanToken) return;
     setStatus('submitting');
+    setErrorMsg('');
+
+    const formData = new FormData(e.currentTarget);
+    formData.set('Human_Check_Token', humanToken);
 
     try {
       const response = await fetch('/api/quote', {
         method: 'POST',
-        body: new FormData(e.currentTarget),
+        body: formData,
       });
 
-      if (!response.ok) throw new Error('Failed to submit');
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        if (response.status === 400) {
+          setHumanToken('');
+        }
+        setErrorMsg(
+          typeof body?.error === 'string'
+            ? body.error
+            : 'Please try again or contact us directly.',
+        );
+        setStatus('error');
+        return;
+      }
       setStatus('success');
     } catch (error) {
       console.error(error);
+      setErrorMsg('Please try again or contact us directly.');
       setStatus('error');
     }
   };
@@ -26,7 +47,7 @@ export default function QuoteForm() {
   return (
     <section id="contact" className="quote" aria-labelledby="quote-heading">
       <div className="container">
-        <div className="reveal" style={{ textAlign: 'center' }}>
+        <div style={{ textAlign: 'center' }}>
           <span className="section-label">Get an Estimate</span>
           <h2 id="quote-heading" className="section-title" style={{ color: '#fff' }}>
             Ready to Move? Let&apos;s Talk.
@@ -43,7 +64,7 @@ export default function QuoteForm() {
         {status === 'success' ? (
           <div
             className="quote__form"
-            style={{ textAlign: 'center', color: '#fff', padding: '40px 0' }}
+            style={{ textAlign: 'center', color: '#fff', padding: '40px 0', display: 'block' }}
           >
             <svg
               viewBox="0 0 24 24"
@@ -56,14 +77,14 @@ export default function QuoteForm() {
               <polyline points="22 4 12 14.01 9 11.01" />
             </svg>
             <h3 style={{ fontSize: '24px', marginBottom: '8px' }}>Request Sent!</h3>
-            <p style={{ color: 'rgba(255,255,255,0.7)' }}>
+            <p style={{ color: 'rgba(255,255,255,0.7)', marginInline: 'auto' }}>
               Denis will be in touch with you shortly.
             </p>
           </div>
         ) : status === 'error' ? (
           <div
             className="quote__form"
-            style={{ textAlign: 'center', color: '#fff', padding: '40px 0' }}
+            style={{ textAlign: 'center', color: '#fff', padding: '40px 0', display: 'block' }}
           >
             <svg
               viewBox="0 0 24 24"
@@ -76,16 +97,32 @@ export default function QuoteForm() {
               <line x1="15" y1="9" x2="9" y2="15"></line>
               <line x1="9" y1="9" x2="15" y2="15"></line>
             </svg>
-            <h3 style={{ fontSize: '24px', marginBottom: '8px' }}>Something went wrong</h3>
-            <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '16px' }}>
-              Please try again or contact us directly.
+            <h3 style={{ fontSize: '24px', marginBottom: '8px' }}>Request Not Sent</h3>
+            <p style={{ color: 'rgba(255,255,255,0.78)', marginBottom: '20px', marginInline: 'auto' }}>
+              {errorMsg || 'Please try again or contact us directly.'}
             </p>
-            <button className="btn btn--primary" onClick={() => setStatus('idle')}>
-              Try Again
-            </button>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <a
+                href="tel:+14168327474"
+                className="btn btn--outline"
+                style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}
+              >
+                Call (416) 832-7474
+              </a>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => {
+                  setStatus('idle');
+                  setErrorMsg('');
+                }}
+              >
+                Try Again
+              </button>
+            </div>
           </div>
         ) : (
-          <form className="quote__form reveal" onSubmit={handleSubmit}>
+          <form className="quote__form" onSubmit={handleSubmit}>
             <div className="quote__field">
               <label className="quote__label" htmlFor="q-name">
                 Your Name
@@ -206,8 +243,30 @@ export default function QuoteForm() {
               ></textarea>
             </div>
 
+            <div className="hp-field" aria-hidden="true">
+              <label htmlFor="q-website">Website</label>
+              <input
+                id="q-website"
+                type="text"
+                name="Website_URL"
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+
+            <div className="quote__field quote__field--full">
+              <SlideToVerify
+                onVerified={setHumanToken}
+                label="Slide the moving truck across to verify"
+              />
+            </div>
+
             <div className="quote__submit">
-              <button type="submit" className="btn btn--primary" disabled={status === 'submitting'}>
+              <button
+                type="submit"
+                className="btn btn--primary"
+                disabled={status === 'submitting' || !humanToken}
+              >
                 {status === 'submitting' ? 'Sending...' : 'Get My Free Estimate'}
               </button>
             </div>

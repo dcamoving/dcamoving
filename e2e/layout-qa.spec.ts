@@ -21,7 +21,7 @@ test.describe('Cross-Device Layout QA', () => {
         all.forEach(el => {
           // Ignore HTML, BODY, and scripts/styles
           if (['HTML', 'BODY', 'SCRIPT', 'STYLE', 'META', 'HEAD'].includes(el.tagName)) return;
-          if (el.scrollWidth > el.clientWidth) {
+          if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) {
             // Some elements like inputs might natively have scrollWidth > clientWidth if text is long, ignore them
             if (['INPUT', 'TEXTAREA'].includes(el.tagName)) return;
             overflows.push(`${el.tagName}.${el.className}`);
@@ -31,7 +31,7 @@ test.describe('Cross-Device Layout QA', () => {
       });
 
       console.log(`Overflowing elements on ${route}:`, overflowingElements);
-      // We expect 0 overflowing elements (except maybe the map iframe, but it's width 100%)
+      expect(overflowingElements).toEqual([]);
       
       // Basic visibility checks for key elements
       if (route === '/') {

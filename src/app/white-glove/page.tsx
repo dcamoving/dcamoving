@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import WhiteGloveHero from '@/components/WhiteGloveHero';
+
+export const metadata: Metadata = {
+  title: 'White-Glove & Estate Moving | DCA Moving',
+  description:
+    'Private client moving services for luxury estates, fine art, antiques, and multi-residence transitions in Toronto & the GTA.',
+};
 
 export default function WhiteGlovePreviewPage() {
   return (

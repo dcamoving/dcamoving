@@ -1,17 +1,24 @@
 'use client';
 import { useState } from 'react';
+import SlideToVerify from '@/components/SlideToVerify';
 
 export default function ConsultativeForm() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [humanToken, setHumanToken] = useState('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!humanToken) {
+      setErrorMsg('Please slide the moving truck across to verify you are human.');
+      return;
+    }
     setLoading(true);
     setErrorMsg('');
     const form = e.currentTarget;
     const formData = new FormData(form);
+    formData.set('Human_Check_Token', humanToken);
 
     try {
       const response = await fetch('/api/estate-quote', {
@@ -20,7 +27,16 @@ export default function ConsultativeForm() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to submit the form');
+        const body = await response.json().catch(() => null);
+        if (response.status === 400) {
+          setHumanToken('');
+        }
+        setErrorMsg(
+          typeof body?.error === 'string'
+            ? body.error
+            : 'There was an error submitting your request. Please try again or call us directly.',
+        );
+        return;
       }
 
       setSubmitted(true);
@@ -54,8 +70,9 @@ export default function ConsultativeForm() {
           </div>
           
           <div className="wg-form-group">
-            <label className="wg-form-label">Name or Representative</label>
+            <label className="wg-form-label" htmlFor="wg-name">Name or Representative</label>
             <input 
+              id="wg-name"
               type="text" 
               name="Name"
               required 
@@ -65,8 +82,9 @@ export default function ConsultativeForm() {
           </div>
 
           <div className="wg-form-group">
-            <label className="wg-form-label">Contact Number</label>
+            <label className="wg-form-label" htmlFor="wg-phone">Contact Number</label>
             <input 
+              id="wg-phone"
               type="tel" 
               name="Phone"
               required 
@@ -76,8 +94,9 @@ export default function ConsultativeForm() {
           </div>
 
           <div className="wg-form-group">
-            <label className="wg-form-label">Email Address</label>
+            <label className="wg-form-label" htmlFor="wg-email">Email Address</label>
             <input 
+              id="wg-email"
               type="email" 
               name="Email"
               required 
@@ -87,8 +106,8 @@ export default function ConsultativeForm() {
           </div>
 
           <div className="wg-form-group">
-            <label className="wg-form-label">Nature of Relocation</label>
-            <select name="Nature_of_Relocation" className="wg-form-select">
+            <label className="wg-form-label" htmlFor="wg-nature">Nature of Relocation</label>
+            <select id="wg-nature" name="Nature_of_Relocation" className="wg-form-select">
               <option>Primary Residence / Estate</option>
               <option>Fine Art / Antique Collection</option>
               <option>Executive Corporate Transfer</option>
@@ -97,8 +116,9 @@ export default function ConsultativeForm() {
           </div>
 
           <div className="wg-form-group">
-            <label className="wg-form-label">Origin Location</label>
+            <label className="wg-form-label" htmlFor="wg-origin">Origin Location</label>
             <input 
+              id="wg-origin"
               type="text" 
               name="Origin"
               required 
@@ -108,8 +128,9 @@ export default function ConsultativeForm() {
           </div>
 
           <div className="wg-form-group">
-            <label className="wg-form-label">Destination Location</label>
+            <label className="wg-form-label" htmlFor="wg-destination">Destination Location</label>
             <input 
+              id="wg-destination"
               type="text" 
               name="Destination"
               required 
@@ -119,8 +140,9 @@ export default function ConsultativeForm() {
           </div>
 
           <div className="wg-form-group">
-            <label className="wg-form-label">Target Timeframe</label>
+            <label className="wg-form-label" htmlFor="wg-target-date">Target Timeframe</label>
             <input 
+              id="wg-target-date"
               type="text" 
               name="Target_Date"
               required 
@@ -130,17 +152,40 @@ export default function ConsultativeForm() {
           </div>
 
           <div className="wg-form-group">
-            <label className="wg-form-label">Additional Context (Optional)</label>
+            <label className="wg-form-label" htmlFor="wg-context">Additional Context (Optional)</label>
             <textarea 
+              id="wg-context"
               name="Additional_Context"
               className="wg-form-textarea"
               placeholder="Note any specific requirements (custom crating, art handling, strict privacy)..."
             ></textarea>
           </div>
 
+          <div className="hp-field" aria-hidden="true">
+            <label htmlFor="wg-website">Website</label>
+            <input
+              id="wg-website"
+              type="text"
+              name="Website_URL"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
+          <div className="wg-form-group">
+            <SlideToVerify
+              variant="white-glove"
+              onVerified={(token) => {
+                setHumanToken(token);
+                setErrorMsg('');
+              }}
+              label="Slide the moving truck across to verify"
+            />
+          </div>
+
           {errorMsg && <p style={{ color: '#ef4444', marginBottom: '16px', fontSize: '14px' }}>{errorMsg}</p>}
 
-          <button type="submit" className="wg-form-submit" disabled={loading}>
+          <button type="submit" className="wg-form-submit" disabled={loading || !humanToken}>
             {loading ? 'Submitting...' : 'Request Consultation'}
           </button>
         </form>
