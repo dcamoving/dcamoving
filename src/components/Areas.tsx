@@ -4,6 +4,10 @@ export default function Areas() {
   const chips = [
     // Toronto & Core
     'Toronto',
+    'Forest Hill',
+    'Lawrence Park',
+    'Bridle Path',
+    'Leaside',
     'North York',
     'Etobicoke',
     'Scarborough',

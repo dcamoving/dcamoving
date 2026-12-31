@@ -86,6 +86,9 @@ export default function RootLayout({
     openingHours: 'Mo-Sa 08:00-20:00',
     areaServed: [
       'Toronto',
+      'Forest Hill',
+      'Lawrence Park',
+      'Bridle Path',
       'North York',
       'Etobicoke',
       'Scarborough',
