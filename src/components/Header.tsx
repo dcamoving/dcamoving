@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import HashLink from '@/components/HashLink';
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -11,6 +12,7 @@ export default function Header() {
   const isMobileNavOpen = openedPath === pathname;
 
   const closeMenu = useCallback(() => {
+    document.body.style.overflow = '';
     setOpenedPath(null);
   }, []);
 
@@ -50,7 +52,7 @@ export default function Header() {
     <>
       <header className={`header ${isScrolled ? 'header--scrolled' : ''}`} role="banner">
         <div className="container header__inner">
-          <Link href="/" className="header__logo" aria-label="DCA Moving home" onClick={closeMenu}>
+          <HashLink href="/" className="header__logo" aria-label="DCA Moving home" onClick={closeMenu}>
             <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
               <rect width="36" height="36" rx="8" fill="#FF7A1A" />
               <path
@@ -69,15 +71,15 @@ export default function Header() {
               />
             </svg>
             DCA <span>Moving</span>
-          </Link>
+          </HashLink>
 
           <nav className="header__nav" aria-label="Main navigation">
-            <Link href="/#services">Services</Link>
-            <Link href="/#areas">Areas</Link>
-            <Link href="/#reviews">Reviews</Link>
-            <Link href="/#about">About</Link>
+            <HashLink href="/#services">Services</HashLink>
+            <HashLink href="/#areas">Areas</HashLink>
+            <HashLink href="/#reviews">Reviews</HashLink>
+            <HashLink href="/#about">About</HashLink>
             <Link href="/white-glove" className="white-glove-link" style={{ color: '#d4af37', fontWeight: 600 }}>White-Glove & Estates</Link>
-            <Link href="/#contact">Contact</Link>
+            <HashLink href="/#contact">Contact</HashLink>
           </nav>
 
           <div className="header__actions">
@@ -97,9 +99,9 @@ export default function Header() {
               </svg>
               (416) 832-7474
             </a>
-            <Link href="/#contact" className="btn btn--primary header__quote-btn">
+            <HashLink href="/#contact" className="btn btn--primary header__quote-btn">
               Get Free Estimate
-            </Link>
+            </HashLink>
             <button
               className={`hamburger ${isMobileNavOpen ? 'is-open' : ''}`}
               aria-label={isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -121,27 +123,27 @@ export default function Header() {
         role="navigation"
         aria-label="Mobile navigation"
       >
-        <Link href="/#services" onClick={closeMenu}>
+        <HashLink href="/#services" onClick={closeMenu}>
           Services
-        </Link>
-        <Link href="/#areas" onClick={closeMenu}>
+        </HashLink>
+        <HashLink href="/#areas" onClick={closeMenu}>
           Service Areas
-        </Link>
-        <Link href="/#reviews" onClick={closeMenu}>
+        </HashLink>
+        <HashLink href="/#reviews" onClick={closeMenu}>
           Reviews
-        </Link>
-        <Link href="/#about" onClick={closeMenu}>
+        </HashLink>
+        <HashLink href="/#about" onClick={closeMenu}>
           About Denis
-        </Link>
-        <Link href="/#faq" onClick={closeMenu}>
+        </HashLink>
+        <HashLink href="/#faq" onClick={closeMenu}>
           FAQ
-        </Link>
+        </HashLink>
         <Link href="/white-glove" onClick={closeMenu} style={{ color: '#d4af37', fontWeight: 600 }}>
           White-Glove & Estates
         </Link>
-        <Link href="/#contact" onClick={closeMenu}>
+        <HashLink href="/#contact" onClick={closeMenu}>
           Get an Estimate
-        </Link>
+        </HashLink>
         <div className="mobile-nav__cta">
           <a
             href="tel:+14168327474"
@@ -179,7 +181,7 @@ export default function Header() {
           </svg>
           Call Now
         </a>
-        <Link href="/#contact" aria-label="Get a free estimate" onClick={closeMenu}>
+        <HashLink href="/#contact" aria-label="Get a free estimate" onClick={closeMenu}>
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -190,7 +192,7 @@ export default function Header() {
             <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
           </svg>
           Free Estimate
-        </Link>
+        </HashLink>
       </div>
     </>
   );

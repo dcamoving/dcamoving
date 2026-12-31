@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import HashLink from '@/components/HashLink';
 import QuoteFormV2 from '@/components/QuoteFormV2';
 
 export default function Hero() {
@@ -43,9 +44,9 @@ export default function Hero() {
         </p>
 
         <div className="hero__ctas" style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
-          <Link href="/#contact" className="btn btn--primary">
+          <HashLink href="/#contact" className="btn btn--primary">
             Request Estimate
-          </Link>
+          </HashLink>
           <Link href="/white-glove" className="btn btn--outline" style={{ borderColor: '#d4af37', color: '#d4af37', backgroundColor: 'transparent' }}>
             Request Consultative Estate Plan
           </Link>

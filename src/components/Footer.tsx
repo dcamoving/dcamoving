@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import HashLink from '@/components/HashLink';
 
 export default function Footer() {
   return (
@@ -6,7 +7,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer__inner">
           <div className="footer__brand">
-            <Link href="/" className="header__logo" aria-label="DCA Moving home">
+            <HashLink href="/" className="header__logo" aria-label="DCA Moving home">
               <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
                 <rect width="36" height="36" rx="8" fill="#FF7A1A" />
                 <path
@@ -25,7 +26,7 @@ export default function Footer() {
                 />
               </svg>
               DCA <span>Moving</span>
-            </Link>
+            </HashLink>
             <p>
               Toronto&apos;s top-rated owner-operated moving company. 5.0 stars on Google. Moving
               done right the first time.
@@ -35,12 +36,12 @@ export default function Footer() {
           <div className="footer__links-col">
             <h3 className="footer__heading">Quick Links</h3>
             <div className="footer__links">
-              <Link href="/#services">Services</Link>
-              <Link href="/#areas">Service Areas</Link>
-              <Link href="/#reviews">Reviews</Link>
-              <Link href="/#about">About Denis</Link>
-              <Link href="/#faq">FAQ</Link>
-              <Link href="/#contact">Get an Estimate</Link>
+              <HashLink href="/#services">Services</HashLink>
+              <HashLink href="/#areas">Service Areas</HashLink>
+              <HashLink href="/#reviews">Reviews</HashLink>
+              <HashLink href="/#about">About Denis</HashLink>
+              <HashLink href="/#faq">FAQ</HashLink>
+              <HashLink href="/#contact">Get an Estimate</HashLink>
             </div>
           </div>
 

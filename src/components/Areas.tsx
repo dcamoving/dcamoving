@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import HashLink from '@/components/HashLink';
 
 export default function Areas() {
   const chips = [
@@ -87,9 +87,9 @@ export default function Areas() {
 
         <div className="areas__chips reveal">
           {chips.map((chip, idx) => (
-            <Link key={idx} href="/#contact" className="area-chip">
+            <HashLink key={idx} href="/#contact" className="area-chip">
               {chip}
-            </Link>
+            </HashLink>
           ))}
         </div>
 

@@ -51,4 +51,61 @@ test.describe('Navigation and Mobile Menu', () => {
     await expect(bottomBar.locator('text=Call Now')).toBeVisible();
     await expect(bottomBar.locator('text=Free Estimate')).toBeVisible();
   });
+
+  test('repeated clicks on the same anchor link should re-scroll to the section every time', async ({ page, isMobile }) => {
+    await page.goto('/');
+
+    const scrollToBottom = async () => {
+      await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' as ScrollBehavior }));
+      await page.waitForTimeout(150);
+    };
+
+    const clickServices = async () => {
+      if (isMobile) {
+        await page.locator('button.hamburger').click();
+        await page.locator('#mobile-nav a:has-text("Services")').click();
+      } else {
+        await page.locator('.header__nav a:has-text("Services")').click();
+      }
+    };
+
+    // First click from bottom
+    await scrollToBottom();
+    const bottomY1 = await page.evaluate(() => window.scrollY);
+    await clickServices();
+    await expect.poll(async () => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBeLessThan(bottomY1 - 500);
+
+    // Scroll back to bottom while URL is ALREADY /#services, then click Services a SECOND time
+    await scrollToBottom();
+    const bottomY2 = await page.evaluate(() => window.scrollY);
+    expect(page.url()).toContain('#services');
+    await clickServices();
+    await expect.poll(async () => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBeLessThan(bottomY2 - 500);
+
+    // Test About twice from bottom: must scroll to #about (not top of page!) both times
+    const clickAbout = async () => {
+      if (isMobile) {
+        await page.locator('button.hamburger').click();
+        await page.locator('#mobile-nav a:has-text("About Denis")').click();
+      } else {
+        await page.locator('.header__nav a:has-text("About")').click();
+      }
+    };
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      await scrollToBottom();
+      await clickAbout();
+      await expect
+        .poll(
+          async () => {
+            const rect = await page.locator('#about').boundingBox();
+            return rect ? Math.abs(rect.y) : 99999;
+          },
+          { timeout: 5000 },
+        )
+        .toBeLessThan(200);
+      const y = await page.evaluate(() => window.scrollY);
+      expect(y).toBeGreaterThan(500); // Must NOT jump to top of page (0)
+    }
+  });
 });
