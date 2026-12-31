@@ -161,3 +161,84 @@ export async function recordRateLimit(request: Request, response: NextResponse):
     path: '/',
   });
 }
+
+// Warm-instance burst counter store (bucket:ipHash -> { count, resetAtMs })
+const memoryBurstStore = new Map<string, { count: number; resetAtMs: number }>();
+
+function pruneBurstStore() {
+  const now = Date.now();
+  for (const [key, entry] of memoryBurstStore.entries()) {
+    if (entry.resetAtMs <= now) {
+      memoryBurstStore.delete(key);
+    }
+  }
+}
+
+export async function checkBurstRateLimit(
+  request: Request,
+  options: { bucket: string; maxRequests: number; windowSeconds: number },
+): Promise<{ allowed: boolean; retryAfterSeconds?: number }> {
+  const ip = getClientIp(request);
+  if (ip === 'unknown') {
+    return { allowed: true };
+  }
+
+  const isLoopback = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+  if (process.env.NODE_ENV !== 'production' && isLoopback) {
+    return { allowed: true };
+  }
+
+  const key = `rl:burst:${options.bucket}:${hashIp(ip)}`;
+
+  // 1. Use Upstash Redis / Vercel KV if configured (persistent across serverless instances)
+  const redis = getRedisConfig();
+  if (redis) {
+    try {
+      const incrRes = await fetch(`${redis.url}/incr/${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${redis.token}` },
+        cache: 'no-store',
+      });
+      if (incrRes.ok) {
+        const data = (await incrRes.json()) as { result?: number };
+        const count = Number(data?.result ?? 0);
+        if (count === 1) {
+          await fetch(
+            `${redis.url}/expire/${encodeURIComponent(key)}/${options.windowSeconds}`,
+            {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${redis.token}` },
+              cache: 'no-store',
+            },
+          );
+        }
+        if (count > options.maxRequests) {
+          return { allowed: false, retryAfterSeconds: options.windowSeconds };
+        }
+        return { allowed: true };
+      }
+    } catch (err) {
+      console.error('Burst rate-limit Redis error (falling back to memory):', err);
+    }
+  }
+
+  // 2. Warm-instance in-memory burst limiter
+  pruneBurstStore();
+  const now = Date.now();
+  const windowMs = options.windowSeconds * 1000;
+  const existing = memoryBurstStore.get(key);
+
+  if (!existing || existing.resetAtMs <= now) {
+    memoryBurstStore.set(key, { count: 1, resetAtMs: now + windowMs });
+    return { allowed: true };
+  }
+
+  existing.count += 1;
+  if (existing.count > options.maxRequests) {
+    const retryAfterSeconds = Math.max(1, Math.ceil((existing.resetAtMs - now) / 1000));
+    return { allowed: false, retryAfterSeconds };
+  }
+
+  return { allowed: true };
+}
+

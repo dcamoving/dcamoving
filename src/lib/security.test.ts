@@ -6,7 +6,11 @@ import {
   verifyChallengeAndIssueToken,
   verifyHumanToken,
 } from '@/lib/human-check';
-import { isRequestRateLimited, recordRateLimit } from '@/lib/rate-limit';
+import {
+  isRequestRateLimited,
+  recordRateLimit,
+  checkBurstRateLimit,
+} from '@/lib/rate-limit';
 
 describe('human-check HMAC tokens', () => {
   it('issues and verifies a valid slide challenge token', () => {
@@ -69,5 +73,25 @@ describe('12-hour rate limiter', () => {
       },
     });
     expect(await isRequestRateLimited(tamperedCookieReq)).toBe(false);
+  });
+
+  it('blocks rapid bursts exceeding maxRequests within a window', async () => {
+    const burstIp = `192.0.2.${Math.floor(Math.random() * 200) + 10}`;
+    const opts = { bucket: 'test-burst', maxRequests: 3, windowSeconds: 60 };
+
+    for (let i = 0; i < 3; i++) {
+      const req = new Request('http://localhost/api/human-check', {
+        headers: { 'x-forwarded-for': burstIp },
+      });
+      const res = await checkBurstRateLimit(req, opts);
+      expect(res.allowed).toBe(true);
+    }
+
+    const fourthReq = new Request('http://localhost/api/human-check', {
+      headers: { 'x-forwarded-for': burstIp },
+    });
+    const blocked = await checkBurstRateLimit(fourthReq, opts);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
   });
 });
