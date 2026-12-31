@@ -92,7 +92,7 @@ export async function POST(request: Request) {
                 </div>
               </div>
 
-              <p style="font-size: 16px; margin-top: 30px;">If you remembered any additional details you'd like us to know, or if you have immediate questions, simply <strong>reply to this email</strong> and it will go directly to our team.</p>
+              <p style="font-size: 16px; margin-top: 30px;">If you remember any additional details you'd like us to know, or if you have immediate questions, simply <strong>reply to this email</strong> and it will go directly to our team.</p>
               
               <p style="font-size: 16px; margin-top: 20px;">We look forward to taking the heavy lifting off your shoulders!</p>
               

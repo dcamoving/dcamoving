@@ -2,18 +2,29 @@ import Link from 'next/link';
 
 export default function Areas() {
   const chips = [
+    // Toronto & Core
     'Toronto',
     'North York',
     'Etobicoke',
     'Scarborough',
+    // York Region
     'Vaughan',
+    'Woodbridge',
     'Concord',
     'Thornhill',
     'Richmond Hill',
     'Markham',
+    'Stouffville',
     'King City',
     'Aurora',
     'Newmarket',
+    // Durham Region
+    'Pickering',
+    'Ajax',
+    'Whitby',
+    'Oshawa',
+    'Clarington',
+    // Peel & Halton
     'Mississauga',
     'Brampton',
     'Caledon',
@@ -21,11 +32,38 @@ export default function Areas() {
     'Burlington',
     'Milton',
     'Halton Hills',
+    'Georgetown',
+    'Orangeville',
+    // Hamilton & Niagara
     'Hamilton',
     'Ancaster',
+    'Stoney Creek',
+    'Grimsby',
+    'St. Catharines',
+    'Niagara Falls',
     'Niagara Region',
     'Niagara-on-the-Lake',
+    'Welland',
+    // Waterloo, Wellington & Southwestern Ontario (within 200 km)
+    'Guelph',
+    'Kitchener',
+    'Waterloo',
+    'Cambridge',
+    'Brantford',
+    'Woodstock',
+    'Stratford',
+    'London',
+    // Simcoe, Kawarthas & East (within 200 km)
+    'Bradford',
+    'Innisfil',
     'Barrie',
+    'Orillia',
+    'Collingwood',
+    'Peterborough',
+    'Kawartha Lakes',
+    'Cobourg',
+    'Belleville',
+    // Muskoka & Long-Distance
     'Huntsville',
     'Ottawa',
   ];

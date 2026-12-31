@@ -104,7 +104,7 @@ export default function WhiteGlovePreviewPage() {
                 Highly secure, climate-stabilized storage facilities designed exclusively for high-net-worth inventory, art collections, and temporary staging.
               </p>
               <ul className="wg-capability-list">
-                <li>24/7 strictly monitored, discrete facility perimeters.</li>
+                <li>24/7 strictly monitored, discreet facility perimeters.</li>
                 <li>Itemized digital inventory management for instant retrieval.</li>
                 <li>Specialized racks for fine art, rugs, and oversized antiquities.</li>
               </ul>
