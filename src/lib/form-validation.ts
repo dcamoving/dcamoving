@@ -8,14 +8,16 @@ export function escapeHtml(value: string): string {
 }
 
 export function sanitizeHeaderValue(value: string): string {
-  return value.replace(/[\r\n]+/g, ' ').trim();
+  return value.replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const STRICT_EMAIL_REGEX =
+  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
 export function isValidEmail(value: string): boolean {
   if (!value || value.length > 254) return false;
-  return EMAIL_REGEX.test(value);
+  if (value.includes('..')) return false;
+  return STRICT_EMAIL_REGEX.test(value);
 }
 
 interface FieldRule {
@@ -23,6 +25,7 @@ interface FieldRule {
   required?: boolean;
   maxLength: number;
   type?: 'email';
+  excludeFromCustomerReceipt?: boolean;
 }
 
 const QUOTE_FIELD_RULES: Record<string, FieldRule> = {
@@ -34,7 +37,7 @@ const QUOTE_FIELD_RULES: Record<string, FieldRule> = {
   Move_To: { label: 'Moving To', maxLength: 200 },
   Home_Size: { label: 'Home Size', maxLength: 60 },
   Contact_Method: { label: 'Preferred Contact Method', maxLength: 40 },
-  Notes: { label: 'Additional Notes', maxLength: 2000 },
+  Notes: { label: 'Additional Notes', maxLength: 2000, excludeFromCustomerReceipt: true },
 };
 
 const ESTATE_FIELD_RULES: Record<string, FieldRule> = {
@@ -45,18 +48,38 @@ const ESTATE_FIELD_RULES: Record<string, FieldRule> = {
   Origin: { label: 'Origin Location', required: true, maxLength: 200 },
   Destination: { label: 'Destination Location', required: true, maxLength: 200 },
   Target_Date: { label: 'Target Timeframe', maxLength: 100 },
-  Additional_Context: { label: 'Additional Context', maxLength: 2000 },
+  Additional_Context: {
+    label: 'Additional Context',
+    maxLength: 2000,
+    excludeFromCustomerReceipt: true,
+  },
 };
 
 export interface ValidatedFormResult {
   ok: true;
   fields: Record<string, string>;
   htmlSummary: string;
+  customerHtmlSummary: string;
 }
 
 export interface ValidationErrorResult {
   ok: false;
   error: string;
+}
+
+function renderSummary(
+  rules: Record<string, FieldRule>,
+  fields: Record<string, string>,
+  forCustomer: boolean,
+): string {
+  return Object.entries(rules)
+    .filter(([key, rule]) => key in fields && (!forCustomer || !rule.excludeFromCustomerReceipt))
+    .map(([key, rule]) => {
+      const safeLabel = escapeHtml(rule.label);
+      const safeValue = escapeHtml(fields[key]).replace(/\r?\n/g, '<br/>');
+      return `<p style="margin: 0 0 12px 0;"><strong>${safeLabel}:</strong><br/>${safeValue}</p>`;
+    })
+    .join('');
 }
 
 export function validateLeadForm(
@@ -90,14 +113,10 @@ export function validateLeadForm(
     }
   }
 
-  const htmlSummary = Object.entries(rules)
-    .filter(([key]) => key in fields)
-    .map(([key, rule]) => {
-      const safeLabel = escapeHtml(rule.label);
-      const safeValue = escapeHtml(fields[key]).replace(/\r?\n/g, '<br/>');
-      return `<p style="margin: 0 0 12px 0;"><strong>${safeLabel}:</strong><br/>${safeValue}</p>`;
-    })
-    .join('');
-
-  return { ok: true, fields, htmlSummary };
+  return {
+    ok: true,
+    fields,
+    htmlSummary: renderSummary(rules, fields, false),
+    customerHtmlSummary: renderSummary(rules, fields, true),
+  };
 }

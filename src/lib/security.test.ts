@@ -4,13 +4,17 @@ import { NextResponse } from 'next/server';
 import {
   createChallengeToken,
   verifyChallengeAndIssueToken,
+  consumeChallengeNonce,
   verifyHumanToken,
   consumeHumanToken,
 } from '@/lib/human-check';
 import {
   isRequestRateLimited,
+  acquireSubmissionSlot,
+  releaseSubmissionSlot,
   recordRateLimit,
   checkBurstRateLimit,
+  verifyCooldownCookie,
 } from '@/lib/rate-limit';
 import {
   escapeHtml,
@@ -18,14 +22,21 @@ import {
   isValidEmail,
   validateLeadForm,
 } from '@/lib/form-validation';
+import {
+  verifySameOrigin,
+  sanitizeInboundHtml,
+} from '@/lib/request-security';
 import { POST as inboundPost } from '@/app/api/inbound/route';
 
 describe('human-check HMAC tokens', () => {
-  it('issues, verifies, and consumes a valid slide challenge token only once', async () => {
+  it('issues, verifies, and consumes challenge & verified tokens only once', async () => {
     const challenge = createChallengeToken();
     const result = verifyChallengeAndIssueToken(challenge, 1, 250);
     expect(result.ok).toBe(true);
     if (result.ok) {
+      expect(await consumeChallengeNonce(result.challengeNonce, result.issuedAt)).toBe(true);
+      expect(await consumeChallengeNonce(result.challengeNonce, result.issuedAt)).toBe(false);
+
       expect(verifyHumanToken(result.token)).toBe(true);
       expect(await consumeHumanToken(result.token)).toBe(true);
       // Replay of the exact same verified token must be rejected
@@ -33,16 +44,18 @@ describe('human-check HMAC tokens', () => {
     }
   });
 
-  it('rejects incomplete or unrealistically fast slides', () => {
+  it('rejects incomplete, out-of-range, or unrealistically fast slides', () => {
     const challenge = createChallengeToken();
     expect(verifyChallengeAndIssueToken(challenge, 0.5, 300).ok).toBe(false);
+    expect(verifyChallengeAndIssueToken(challenge, 1.5, 300).ok).toBe(false);
+    expect(verifyChallengeAndIssueToken(challenge, Number.NaN, 300).ok).toBe(false);
     expect(verifyChallengeAndIssueToken(challenge, 1, 10).ok).toBe(false);
     expect(verifyHumanToken('forged.token')).toBe(false);
   });
 });
 
-describe('form validation and HTML escaping', () => {
-  it('escapes HTML injection payloads and drops unknown fields', () => {
+describe('form validation, HTML escaping, and customer receipt safety', () => {
+  it('escapes HTML injection payloads, drops unknown fields, and excludes free-text notes from customer receipt', () => {
     const fd = new FormData();
     fd.append('Name', '<script>alert(1)</script> Jane');
     fd.append('Phone', '(416) 555-0199');
@@ -59,15 +72,19 @@ describe('form validation and HTML escaping', () => {
       expect(result.htmlSummary).not.toContain('Injected_Field');
       expect(result.htmlSummary).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
       expect(result.htmlSummary).toContain('<br/>');
+      expect(result.htmlSummary).toContain('Additional Notes');
+      // Customer confirmation receipt must NOT reflect arbitrary free-text Notes
+      expect(result.customerHtmlSummary).not.toContain('Additional Notes');
+      expect(result.customerHtmlSummary).not.toContain('evil.test');
     }
   });
 
-  it('rejects missing required fields, invalid emails, and oversized values', () => {
-    const missingEmail = new FormData();
-    missingEmail.append('Name', 'Jane');
-    missingEmail.append('Phone', '4165550199');
-    missingEmail.append('Email', 'not-an-email');
-    expect(validateLeadForm(missingEmail, 'quote').ok).toBe(false);
+  it('rejects invalid emails, oversized values, and strips control chars in headers', () => {
+    const badEmail = new FormData();
+    badEmail.append('Name', 'Jane');
+    badEmail.append('Phone', '4165550199');
+    badEmail.append('Email', 'bad..email@example.com');
+    expect(validateLeadForm(badEmail, 'quote').ok).toBe(false);
 
     const oversized = new FormData();
     oversized.append('Name', 'A'.repeat(200));
@@ -77,15 +94,40 @@ describe('form validation and HTML escaping', () => {
 
     expect(isValidEmail('hello@dcamoving.ca')).toBe(true);
     expect(isValidEmail('bad email@dcamoving.ca')).toBe(false);
+    expect(isValidEmail('bad..dots@dcamoving.ca')).toBe(false);
+    expect(isValidEmail('<evil>@dcamoving.ca')).toBe(false);
     expect(escapeHtml(`"a" & 'b' <c>`)).toBe('&quot;a&quot; &amp; &#39;b&#39; &lt;c&gt;');
-    expect(sanitizeHeaderValue('Hello\r\nBcc: evil@example.com')).toBe(
+    expect(sanitizeHeaderValue('Hello\r\n\x00Bcc: evil@example.com')).toBe(
       'Hello Bcc: evil@example.com',
     );
   });
 });
 
-describe('inbound webhook signature enforcement', () => {
-  it('rejects unsigned requests when webhook secret is configured', async () => {
+describe('request security & inbound HTML sanitization', () => {
+  it('blocks cross-site origins and sanitizes dangerous inbound HTML', () => {
+    const crossSiteReq = new Request('https://dcamoving.ca/api/quote', {
+      method: 'POST',
+      headers: { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' },
+    });
+    expect(verifySameOrigin(crossSiteReq)).toBe(false);
+
+    const sameOriginReq = new Request('https://dcamoving.ca/api/quote', {
+      method: 'POST',
+      headers: { origin: 'https://dcamoving.ca', 'sec-fetch-site': 'same-origin' },
+    });
+    expect(verifySameOrigin(sameOriginReq)).toBe(true);
+
+    const dirty =
+      '<p>Hello</p><script>alert(1)</script><iframe src="https://x"></iframe><a href="javascript:alert(1)" onclick="steal()">Link</a>';
+    const clean = sanitizeInboundHtml(dirty);
+    expect(clean).not.toContain('<script');
+    expect(clean).not.toContain('<iframe');
+    expect(clean).not.toContain('onclick=');
+    expect(clean).not.toContain('javascript:');
+    expect(clean).toContain('<p>Hello</p>');
+  });
+
+  it('rejects unsigned inbound webhook requests when webhook secret is configured', async () => {
     const prevSecret = process.env.RESEND_WEBHOOK_SECRET;
     const prevKey = process.env.RESEND_API_KEY;
     process.env.RESEND_WEBHOOK_SECRET = 'whsec_dGVzdF9zZWNyZXRfMTIzNDU2Nzg5MA==';
@@ -107,9 +149,29 @@ describe('inbound webhook signature enforcement', () => {
   });
 });
 
-describe('12-hour rate limiter', () => {
+describe('12-hour rate limiter & cookie safety', () => {
+  it('safely ignores malformed percent-encoded cooldown cookies without throwing', () => {
+    expect(() => verifyCooldownCookie('dca_req_cd=%E0%A4%A')).not.toThrow();
+    expect(verifyCooldownCookie('dca_req_cd=%E0%A4%A')).toBe(false);
+  });
+
+  it('atomically reserves and releases submission slots to prevent concurrent bursts', async () => {
+    const uniqueIp = `203.0.113.${Math.floor(Math.random() * 100) + 120}`;
+    const req = new Request('http://localhost/api/quote', {
+      method: 'POST',
+      headers: { 'x-forwarded-for': uniqueIp },
+    });
+
+    expect(await acquireSubmissionSlot(req)).toBe(true);
+    expect(await acquireSubmissionSlot(req)).toBe(false);
+
+    await releaseSubmissionSlot(req);
+    expect(await acquireSubmissionSlot(req)).toBe(true);
+    await releaseSubmissionSlot(req);
+  });
+
   it('limits repeat submissions from the same IP and via cooldown cookie', async () => {
-    const uniqueIp = `203.0.113.${Math.floor(Math.random() * 200) + 10}`;
+    const uniqueIp = `203.0.113.${Math.floor(Math.random() * 100) + 10}`;
     const firstReq = new Request('http://localhost/api/quote', {
       method: 'POST',
       headers: { 'x-forwarded-for': uniqueIp },

@@ -31,28 +31,37 @@ export default function SlideToVerify({
   const activePointerIdRef = useRef<number | null>(null);
   const progressRef = useRef(0);
 
-  const fetchChallenge = useCallback(async (): Promise<string | null> => {
+  const fetchChallenge = useCallback(async (): Promise<{ token: string | null; rateLimited?: boolean; error?: string }> => {
     try {
       const res = await fetch('/api/human-check', { cache: 'no-store' });
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (typeof data.challengeToken === 'string') {
-        setChallengeToken(data.challengeToken);
-        return data.challengeToken;
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        return {
+          token: null,
+          rateLimited: res.status === 429,
+          error: typeof data?.error === 'string' ? data.error : undefined,
+        };
       }
-      return null;
+      if (data && typeof data.challengeToken === 'string') {
+        setChallengeToken(data.challengeToken);
+        return { token: data.challengeToken };
+      }
+      return { token: null };
     } catch {
-      return null;
+      return { token: null };
     }
   }, []);
 
   useEffect(() => {
     let active = true;
     fetch('/api/human-check', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data && typeof data.challengeToken === 'string') {
+      .then(async (res) => ({ status: res.status, data: await res.json().catch(() => null) }))
+      .then(({ status, data }) => {
+        if (!active) return;
+        if (status === 200 && data && typeof data.challengeToken === 'string') {
           setChallengeToken(data.challengeToken);
+        } else if (status === 429 && typeof data?.error === 'string') {
+          setErrorText(data.error);
         }
       })
       .catch(() => {});
@@ -74,8 +83,17 @@ export default function SlideToVerify({
       setProgress(1);
       progressRef.current = 1;
 
+      let rateLimited = false;
       try {
-        const activeChallenge = challengeToken || (await fetchChallenge());
+        let activeChallenge = challengeToken;
+        if (!activeChallenge) {
+          const fetched = await fetchChallenge();
+          if (fetched.rateLimited) {
+            rateLimited = true;
+            throw new Error(fetched.error || 'Too many verification requests. Please wait a few minutes.');
+          }
+          activeChallenge = fetched.token;
+        }
         if (!activeChallenge) {
           throw new Error('Could not initialize verification. Please try again.');
         }
@@ -90,9 +108,14 @@ export default function SlideToVerify({
           }),
         });
 
-        const data = await res.json();
-        if (!res.ok || !data.token) {
-          throw new Error(data.error || 'Verification failed. Please try again.');
+        const data = await res.json().catch(() => null);
+        if (res.status === 429) {
+          rateLimited = true;
+        }
+        if (!res.ok || !data?.token) {
+          throw new Error(
+            typeof data?.error === 'string' ? data.error : 'Verification failed. Please try again.',
+          );
         }
 
         setStatus('verified');
@@ -101,8 +124,11 @@ export default function SlideToVerify({
         setStatus('error');
         setProgress(0);
         progressRef.current = 0;
+        setChallengeToken(null);
         setErrorText(err instanceof Error ? err.message : 'Please slide across again to verify.');
-        void fetchChallenge();
+        if (!rateLimited) {
+          void fetchChallenge();
+        }
       }
     },
     [challengeToken, fetchChallenge, onVerified],

@@ -1,8 +1,18 @@
 import { NextResponse } from 'next/server';
-import { createChallengeToken, verifyChallengeAndIssueToken } from '@/lib/human-check';
+import {
+  createChallengeToken,
+  verifyChallengeAndIssueToken,
+  consumeChallengeNonce,
+} from '@/lib/human-check';
 import { checkBurstRateLimit } from '@/lib/rate-limit';
+import {
+  NO_STORE_HEADERS,
+  verifySameOrigin,
+  isRequestTooLarge,
+} from '@/lib/request-security';
 
 const TEN_MINUTES_SECONDS = 10 * 60;
+const MAX_BODY_BYTES = 4 * 1024;
 
 const CHALLENGE_LOAD_LIMIT = {
   bucket: 'human-check-load',
@@ -12,17 +22,24 @@ const CHALLENGE_LOAD_LIMIT = {
 
 const VERIFY_ATTEMPT_LIMIT = {
   bucket: 'human-check-attempt',
-  maxRequests: 3,
+  maxRequests: 5,
   windowSeconds: TEN_MINUTES_SECONDS,
 };
 
 const VERIFIED_TOKEN_LIMIT = {
   bucket: 'human-check-verified',
-  maxRequests: 1,
+  maxRequests: 3,
   windowSeconds: TEN_MINUTES_SECONDS,
 };
 
 export async function GET(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { error: 'Forbidden origin.' },
+      { status: 403, headers: NO_STORE_HEADERS },
+    );
+  }
+
   const burst = await checkBurstRateLimit(request, CHALLENGE_LOAD_LIMIT);
   if (!burst.allowed) {
     return NextResponse.json(
@@ -31,7 +48,7 @@ export async function GET(request: Request) {
         status: 429,
         headers: {
           'Retry-After': String(burst.retryAfterSeconds ?? TEN_MINUTES_SECONDS),
-          'Cache-Control': 'no-store, max-age=0',
+          ...NO_STORE_HEADERS,
         },
       },
     );
@@ -40,16 +57,25 @@ export async function GET(request: Request) {
   const challengeToken = createChallengeToken();
   return NextResponse.json(
     { challengeToken },
-    {
-      status: 200,
-      headers: {
-        'Cache-Control': 'no-store, max-age=0',
-      },
-    },
+    { status: 200, headers: NO_STORE_HEADERS },
   );
 }
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { error: 'Forbidden origin.' },
+      { status: 403, headers: NO_STORE_HEADERS },
+    );
+  }
+
+  if (isRequestTooLarge(request, MAX_BODY_BYTES)) {
+    return NextResponse.json(
+      { error: 'Request payload too large.' },
+      { status: 413, headers: NO_STORE_HEADERS },
+    );
+  }
+
   const attemptLimit = await checkBurstRateLimit(request, VERIFY_ATTEMPT_LIMIT);
   if (!attemptLimit.allowed) {
     return NextResponse.json(
@@ -58,7 +84,7 @@ export async function POST(request: Request) {
         status: 429,
         headers: {
           'Retry-After': String(attemptLimit.retryAfterSeconds ?? TEN_MINUTES_SECONDS),
-          'Cache-Control': 'no-store, max-age=0',
+          ...NO_STORE_HEADERS,
         },
       },
     );
@@ -70,19 +96,30 @@ export async function POST(request: Request) {
 
     const result = verifyChallengeAndIssueToken(challengeToken, progress, durationMs);
     if (!result.ok) {
-      return NextResponse.json({ error: result.error }, { status: 400 });
+      return NextResponse.json(
+        { error: result.error },
+        { status: 400, headers: NO_STORE_HEADERS },
+      );
     }
 
-    // Strictly allow max 1 verified human-check token per IP every 10 minutes
+    // Ensure each challenge token can only be redeemed once
+    const challengeFresh = await consumeChallengeNonce(result.challengeNonce, result.issuedAt);
+    if (!challengeFresh) {
+      return NextResponse.json(
+        { error: 'Verification challenge already used. Please slide again.' },
+        { status: 400, headers: NO_STORE_HEADERS },
+      );
+    }
+
     const verifiedLimit = await checkBurstRateLimit(request, VERIFIED_TOKEN_LIMIT);
     if (!verifiedLimit.allowed) {
       return NextResponse.json(
-        { error: 'Verification limit reached (1 every 10 minutes). Please try again shortly.' },
+        { error: 'Too many verifications. Please wait a few minutes and try again.' },
         {
           status: 429,
           headers: {
             'Retry-After': String(verifiedLimit.retryAfterSeconds ?? TEN_MINUTES_SECONDS),
-            'Cache-Control': 'no-store, max-age=0',
+            ...NO_STORE_HEADERS,
           },
         },
       );
@@ -90,14 +127,12 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       { verified: true, token: result.token },
-      {
-        status: 200,
-        headers: {
-          'Cache-Control': 'no-store, max-age=0',
-        },
-      },
+      { status: 200, headers: NO_STORE_HEADERS },
     );
   } catch {
-    return NextResponse.json({ error: 'Invalid verification request.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Invalid verification request.' },
+      { status: 400, headers: NO_STORE_HEADERS },
+    );
   }
 }

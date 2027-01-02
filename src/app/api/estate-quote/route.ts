@@ -1,16 +1,25 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { consumeHumanToken } from '@/lib/human-check';
+import { consumeHumanToken, verifyHumanToken } from '@/lib/human-check';
 import {
   escapeHtml,
   sanitizeHeaderValue,
   validateLeadForm,
 } from '@/lib/form-validation';
 import {
-  isRequestRateLimited,
-  recordRateLimit,
+  acquireSubmissionSlot,
+  releaseSubmissionSlot,
+  setRateLimitCookie,
   RATE_LIMIT_ERROR_MESSAGE,
 } from '@/lib/rate-limit';
+import {
+  NO_STORE_HEADERS,
+  verifySameOrigin,
+  isRequestTooLarge,
+  hasFormContentType,
+} from '@/lib/request-security';
+
+const MAX_FORM_BYTES = 32 * 1024;
 
 function getResendClient(): Resend | null {
   const apiKey = process.env.RESEND_API_KEY;
@@ -19,7 +28,29 @@ function getResendClient(): Resend | null {
 }
 
 export async function POST(request: Request) {
+  let slotAcquired = false;
   try {
+    if (!verifySameOrigin(request)) {
+      return NextResponse.json(
+        { error: 'Forbidden origin.' },
+        { status: 403, headers: NO_STORE_HEADERS },
+      );
+    }
+
+    if (isRequestTooLarge(request, MAX_FORM_BYTES)) {
+      return NextResponse.json(
+        { error: 'Submission is too large. Please shorten your message.' },
+        { status: 413, headers: NO_STORE_HEADERS },
+      );
+    }
+
+    if (!hasFormContentType(request)) {
+      return NextResponse.json(
+        { error: 'Unsupported content type.' },
+        { status: 415, headers: NO_STORE_HEADERS },
+      );
+    }
+
     const formData = await request.formData();
 
     // Honeypot check: silently succeed without sending email if bot filled hidden field
@@ -27,36 +58,56 @@ export async function POST(request: Request) {
     if (typeof honeypot === 'string' && honeypot.trim().length > 0) {
       return NextResponse.json(
         { message: 'Estate consultation request received successfully!' },
-        { status: 200 },
+        { status: 200, headers: NO_STORE_HEADERS },
       );
     }
 
-    // 12-hour per-IP & cooldown-cookie rate limit
-    if (await isRequestRateLimited(request)) {
-      return NextResponse.json({ error: RATE_LIMIT_ERROR_MESSAGE }, { status: 429 });
-    }
-
-    // Verify and consume single-use server-signed human check token
-    if (!(await consumeHumanToken(formData.get('Human_Check_Token')))) {
+    // Check human token validity (non-consuming) before input validation
+    const humanToken = formData.get('Human_Check_Token');
+    if (!verifyHumanToken(humanToken)) {
       return NextResponse.json(
         { error: 'Please complete the human verification check before submitting.' },
-        { status: 400 },
+        { status: 400, headers: NO_STORE_HEADERS },
       );
     }
 
-    // Validate and sanitize allowlisted form fields
+    // Validate fields BEFORE burning single-use token or rate-limit slot
     const validation = validateLeadForm(formData, 'estate');
     if (!validation.ok) {
-      return NextResponse.json({ error: validation.error }, { status: 400 });
+      return NextResponse.json(
+        { error: validation.error },
+        { status: 400, headers: NO_STORE_HEADERS },
+      );
     }
 
-    const { fields, htmlSummary } = validation;
+    // Atomically reserve 12-hour submission slot (prevents TOCTOU race condition)
+    slotAcquired = await acquireSubmissionSlot(request);
+    if (!slotAcquired) {
+      return NextResponse.json(
+        { error: RATE_LIMIT_ERROR_MESSAGE },
+        { status: 429, headers: NO_STORE_HEADERS },
+      );
+    }
+
+    // Consume single-use server-signed human check token
+    if (!(await consumeHumanToken(humanToken))) {
+      await releaseSubmissionSlot(request);
+      slotAcquired = false;
+      return NextResponse.json(
+        { error: 'Verification already used or expired. Please slide to verify again.' },
+        { status: 400, headers: NO_STORE_HEADERS },
+      );
+    }
+
+    const { fields, htmlSummary, customerHtmlSummary } = validation;
     const resend = getResendClient();
     if (!resend) {
+      await releaseSubmissionSlot(request);
+      slotAcquired = false;
       console.error('RESEND_API_KEY is not configured');
       return NextResponse.json(
         { error: 'Unable to send your request right now. Please call (416) 832-7474.' },
-        { status: 500 },
+        { status: 500, headers: NO_STORE_HEADERS },
       );
     }
 
@@ -73,14 +124,16 @@ export async function POST(request: Request) {
     });
 
     if (error) {
+      await releaseSubmissionSlot(request);
+      slotAcquired = false;
       console.error('Resend API Error:', error);
       return NextResponse.json(
         { error: 'Unable to send your request right now. Please call (416) 832-7474.' },
-        { status: 502 },
+        { status: 502, headers: NO_STORE_HEADERS },
       );
     }
 
-    // Send premium confirmation email to the customer
+    // Send premium confirmation email to the customer (omits free-text context to prevent reflected spam)
     const { error: customerEmailError } = await resend.emails.send({
       from: 'DCA Moving <hello@dcamoving.ca>',
       to: [safeReplyTo],
@@ -112,7 +165,7 @@ export async function POST(request: Request) {
             <div style="padding-top: 10px;">
               <h3 style="color: #0f172a; font-weight: 500;">Summary of your inquiry:</h3>
               <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 20px; font-size: 15px; color: #475569;">
-                ${htmlSummary}
+                ${customerHtmlSummary}
               </div>
             </div>
 
@@ -140,15 +193,18 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json(
       { message: 'Estate consultation request received successfully!' },
-      { status: 200 },
+      { status: 200, headers: NO_STORE_HEADERS },
     );
-    await recordRateLimit(request, response);
+    setRateLimitCookie(response);
     return response;
   } catch (error) {
+    if (slotAcquired) {
+      await releaseSubmissionSlot(request);
+    }
     console.error('Error parsing estate request:', error);
     return NextResponse.json(
       { error: 'Failed to process request. Please try again or call (416) 832-7474.' },
-      { status: 500 },
+      { status: 500, headers: NO_STORE_HEADERS },
     );
   }
 }

@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
+import { getSigningSecret } from '@/lib/request-security';
 
 export const RATE_LIMIT_WINDOW_SECONDS = 12 * 60 * 60; // 12 hours
 export const RATE_LIMIT_WINDOW_MS = RATE_LIMIT_WINDOW_SECONDS * 1000;
@@ -7,17 +8,11 @@ export const RATE_LIMIT_COOKIE_NAME = 'dca_req_cd';
 export const RATE_LIMIT_ERROR_MESSAGE =
   'We already received your request within the last 12 hours. Need to make a change or speak with Denis sooner? Call (416) 832-7474.';
 
-// Warm-instance in-memory fallback map (ipHash -> expiresAtMs)
-const memoryIpStore = new Map<string, number>();
+const MAX_MEMORY_ENTRIES = 5000;
+const REDIS_TIMEOUT_MS = 2500;
 
-function getSecret(): string {
-  const secret = process.env.HUMAN_CHECK_SECRET || process.env.RESEND_API_KEY;
-  if (secret) return secret;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('HUMAN_CHECK_SECRET must be configured in production.');
-  }
-  return 'dca-moving-rate-limit-local-secret';
-}
+// Warm-instance in-memory fallback map (ipKey -> expiresAtMs)
+const memoryIpStore = new Map<string, number>();
 
 export function getRedisConfig(): { url: string; token: string } | null {
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
@@ -43,16 +38,19 @@ export function getClientIp(request: Request): string {
 }
 
 function hashIp(ip: string): string {
-  return crypto.createHmac('sha256', getSecret()).update(`ip:${ip}`).digest('hex');
+  return crypto.createHmac('sha256', getSigningSecret()).update(`ip:${ip}`).digest('hex');
 }
 
 function signCookieValue(timestampMs: number): string {
   const payload = String(timestampMs);
-  const sig = crypto.createHmac('sha256', getSecret()).update(`cd:${payload}`).digest('base64url');
+  const sig = crypto
+    .createHmac('sha256', getSigningSecret())
+    .update(`cd:${payload}`)
+    .digest('base64url');
   return `${payload}.${sig}`;
 }
 
-function verifyCooldownCookie(cookieHeader: string | null): boolean {
+export function verifyCooldownCookie(cookieHeader: string | null): boolean {
   if (!cookieHeader) return false;
   const cookies = cookieHeader.split(';');
   const match = cookies
@@ -60,13 +58,19 @@ function verifyCooldownCookie(cookieHeader: string | null): boolean {
     .find((c) => c.startsWith(`${RATE_LIMIT_COOKIE_NAME}=`));
   if (!match) return false;
 
-  const value = decodeURIComponent(match.slice(RATE_LIMIT_COOKIE_NAME.length + 1));
+  let value: string;
+  try {
+    value = decodeURIComponent(match.slice(RATE_LIMIT_COOKIE_NAME.length + 1));
+  } catch {
+    return false;
+  }
+
   const parts = value.split('.');
   if (parts.length !== 2) return false;
 
   const [payload, sig] = parts;
   const expected = crypto
-    .createHmac('sha256', getSecret())
+    .createHmac('sha256', getSigningSecret())
     .update(`cd:${payload}`)
     .digest('base64url');
 
@@ -82,13 +86,22 @@ function verifyCooldownCookie(cookieHeader: string | null): boolean {
   return elapsed >= 0 && elapsed < RATE_LIMIT_WINDOW_MS;
 }
 
-function pruneMemoryStore() {
-  const now = Date.now();
-  for (const [key, expiresAt] of memoryIpStore.entries()) {
-    if (expiresAt <= now) {
-      memoryIpStore.delete(key);
+function pruneMap<V>(map: Map<string, V>, isExpired: (v: V) => boolean) {
+  for (const [key, val] of map.entries()) {
+    if (isExpired(val)) {
+      map.delete(key);
     }
   }
+  while (map.size >= MAX_MEMORY_ENTRIES) {
+    const firstKey = map.keys().next().value;
+    if (firstKey === undefined) break;
+    map.delete(firstKey);
+  }
+}
+
+function getSubmissionIpKey(request: Request): string {
+  const ip = getClientIp(request);
+  return `rl:req:${hashIp(ip)}`;
 }
 
 export async function isRequestRateLimited(request: Request): Promise<boolean> {
@@ -97,20 +110,16 @@ export async function isRequestRateLimited(request: Request): Promise<boolean> {
     return true;
   }
 
-  const ip = getClientIp(request);
-  if (ip === 'unknown') {
-    return false;
-  }
+  const ipKey = getSubmissionIpKey(request);
 
-  const ipKey = `rl:req:${hashIp(ip)}`;
-
-  // 2. Check Upstash Redis / Vercel KV if configured (persistent across serverless instances)
+  // 2. Check Upstash Redis / Vercel KV if configured
   const redis = getRedisConfig();
   if (redis) {
     try {
       const res = await fetch(`${redis.url}/get/${encodeURIComponent(ipKey)}`, {
         headers: { Authorization: `Bearer ${redis.token}` },
         cache: 'no-store',
+        signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
       });
       if (res.ok) {
         const data = (await res.json()) as { result?: string | null };
@@ -124,42 +133,80 @@ export async function isRequestRateLimited(request: Request): Promise<boolean> {
   }
 
   // 3. Check warm-instance in-memory IP store
-  pruneMemoryStore();
+  const now = Date.now();
+  pruneMap(memoryIpStore, (expiresAt) => expiresAt <= now);
   const expiresAt = memoryIpStore.get(ipKey);
-  return typeof expiresAt === 'number' && expiresAt > Date.now();
+  return typeof expiresAt === 'number' && expiresAt > now;
 }
 
-export async function recordRateLimit(request: Request, response: NextResponse): Promise<void> {
+/**
+ * Atomically checks and reserves the 12-hour submission slot before calling upstream APIs
+ * to prevent concurrent TOCTOU bursts.
+ */
+export async function acquireSubmissionSlot(request: Request): Promise<boolean> {
+  if (verifyCooldownCookie(request.headers.get('cookie'))) {
+    return false;
+  }
+
   const now = Date.now();
-  const ip = getClientIp(request);
+  const ipKey = getSubmissionIpKey(request);
 
-  if (ip !== 'unknown') {
-    const ipKey = `rl:req:${hashIp(ip)}`;
-
-    // Record in warm-instance memory store
-    pruneMemoryStore();
-    memoryIpStore.set(ipKey, now + RATE_LIMIT_WINDOW_MS);
-
-    // Record in Upstash Redis / Vercel KV if configured
-    const redis = getRedisConfig();
-    if (redis) {
-      try {
-        await fetch(
-          `${redis.url}/set/${encodeURIComponent(ipKey)}/1?EX=${RATE_LIMIT_WINDOW_SECONDS}`,
-          {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${redis.token}` },
-            cache: 'no-store',
-          },
-        );
-      } catch (err) {
-        console.error('Rate-limit Redis write error:', err);
+  const redis = getRedisConfig();
+  if (redis) {
+    try {
+      const res = await fetch(
+        `${redis.url}/set/${encodeURIComponent(ipKey)}/1?EX=${RATE_LIMIT_WINDOW_SECONDS}&NX=true`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${redis.token}` },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
+        },
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { result?: string | null };
+        if (data?.result !== 'OK') {
+          return false;
+        }
+        pruneMap(memoryIpStore, (expiresAt) => expiresAt <= now);
+        memoryIpStore.set(ipKey, now + RATE_LIMIT_WINDOW_MS);
+        return true;
       }
+    } catch (err) {
+      console.error('Rate-limit Redis acquire error (falling back to memory):', err);
     }
   }
 
-  // Set signed 12-hour HttpOnly cooldown cookie
-  response.cookies.set(RATE_LIMIT_COOKIE_NAME, signCookieValue(now), {
+  pruneMap(memoryIpStore, (expiresAt) => expiresAt <= now);
+  const existing = memoryIpStore.get(ipKey);
+  if (typeof existing === 'number' && existing > now) {
+    return false;
+  }
+  memoryIpStore.set(ipKey, now + RATE_LIMIT_WINDOW_MS);
+  return true;
+}
+
+export async function releaseSubmissionSlot(request: Request): Promise<void> {
+  const ipKey = getSubmissionIpKey(request);
+  memoryIpStore.delete(ipKey);
+
+  const redis = getRedisConfig();
+  if (redis) {
+    try {
+      await fetch(`${redis.url}/del/${encodeURIComponent(ipKey)}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${redis.token}` },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
+      });
+    } catch (err) {
+      console.error('Rate-limit Redis release error:', err);
+    }
+  }
+}
+
+export function setRateLimitCookie(response: NextResponse): void {
+  response.cookies.set(RATE_LIMIT_COOKIE_NAME, signCookieValue(Date.now()), {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
@@ -168,27 +215,41 @@ export async function recordRateLimit(request: Request, response: NextResponse):
   });
 }
 
-// Warm-instance burst counter store (bucket:ipHash -> { count, resetAtMs })
-const memoryBurstStore = new Map<string, { count: number; resetAtMs: number }>();
-
-function pruneBurstStore() {
+export async function recordRateLimit(request: Request, response: NextResponse): Promise<void> {
   const now = Date.now();
-  for (const [key, entry] of memoryBurstStore.entries()) {
-    if (entry.resetAtMs <= now) {
-      memoryBurstStore.delete(key);
+  const ipKey = getSubmissionIpKey(request);
+
+  pruneMap(memoryIpStore, (expiresAt) => expiresAt <= now);
+  memoryIpStore.set(ipKey, now + RATE_LIMIT_WINDOW_MS);
+
+  const redis = getRedisConfig();
+  if (redis) {
+    try {
+      await fetch(
+        `${redis.url}/set/${encodeURIComponent(ipKey)}/1?EX=${RATE_LIMIT_WINDOW_SECONDS}`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${redis.token}` },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
+        },
+      );
+    } catch (err) {
+      console.error('Rate-limit Redis write error:', err);
     }
   }
+
+  setRateLimitCookie(response);
 }
+
+// Warm-instance burst counter store (bucket:ipHash -> { count, resetAtMs })
+const memoryBurstStore = new Map<string, { count: number; resetAtMs: number }>();
 
 export async function checkBurstRateLimit(
   request: Request,
   options: { bucket: string; maxRequests: number; windowSeconds: number },
 ): Promise<{ allowed: boolean; retryAfterSeconds?: number }> {
   const ip = getClientIp(request);
-  if (ip === 'unknown') {
-    return { allowed: true };
-  }
-
   const isLoopback = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
   if (process.env.NODE_ENV !== 'production' && isLoopback) {
     return { allowed: true };
@@ -196,30 +257,33 @@ export async function checkBurstRateLimit(
 
   const key = `rl:burst:${options.bucket}:${hashIp(ip)}`;
 
-  // 1. Use Upstash Redis / Vercel KV if configured (persistent across serverless instances)
+  // 1. Use Upstash Redis / Vercel KV atomic pipeline (prevents permanent lockout if EXPIRE fails)
   const redis = getRedisConfig();
   if (redis) {
     try {
-      const incrRes = await fetch(`${redis.url}/incr/${encodeURIComponent(key)}`, {
+      const pipeRes = await fetch(`${redis.url}/pipeline`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${redis.token}` },
+        headers: {
+          Authorization: `Bearer ${redis.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify([
+          ['INCR', key],
+          ['EXPIRE', key, String(options.windowSeconds), 'NX'],
+          ['TTL', key],
+        ]),
         cache: 'no-store',
+        signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
       });
-      if (incrRes.ok) {
-        const data = (await incrRes.json()) as { result?: number };
-        const count = Number(data?.result ?? 0);
-        if (count === 1) {
-          await fetch(
-            `${redis.url}/expire/${encodeURIComponent(key)}/${options.windowSeconds}`,
-            {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${redis.token}` },
-              cache: 'no-store',
-            },
-          );
-        }
+      if (pipeRes.ok) {
+        const results = (await pipeRes.json()) as Array<{ result?: number }>;
+        const count = Number(results?.[0]?.result ?? 0);
+        const ttl = Number(results?.[2]?.result ?? options.windowSeconds);
         if (count > options.maxRequests) {
-          return { allowed: false, retryAfterSeconds: options.windowSeconds };
+          return {
+            allowed: false,
+            retryAfterSeconds: ttl > 0 ? ttl : options.windowSeconds,
+          };
         }
         return { allowed: true };
       }
@@ -229,8 +293,8 @@ export async function checkBurstRateLimit(
   }
 
   // 2. Warm-instance in-memory burst limiter
-  pruneBurstStore();
   const now = Date.now();
+  pruneMap(memoryBurstStore, (entry) => entry.resetAtMs <= now);
   const windowMs = options.windowSeconds * 1000;
   const existing = memoryBurstStore.get(key);
 
@@ -247,4 +311,3 @@ export async function checkBurstRateLimit(
 
   return { allowed: true };
 }
-

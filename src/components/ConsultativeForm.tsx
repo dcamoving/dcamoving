@@ -7,6 +7,7 @@ export default function ConsultativeForm() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [humanToken, setHumanToken] = useState('');
+  const [sliderResetKey, setSliderResetKey] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,8 +29,9 @@ export default function ConsultativeForm() {
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        if (response.status === 400) {
+        if (response.status === 400 && typeof body?.error === 'string' && body.error.toLowerCase().includes('verif')) {
           setHumanToken('');
+          setSliderResetKey((k) => k + 1);
         }
         setErrorMsg(
           typeof body?.error === 'string'
@@ -174,6 +176,7 @@ export default function ConsultativeForm() {
 
           <div className="wg-form-group">
             <SlideToVerify
+              key={sliderResetKey}
               variant="white-glove"
               onVerified={(token) => {
                 setHumanToken(token);

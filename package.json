@@ -12,7 +12,8 @@
     "test": "vitest",
     "test:watch": "vitest --watch",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "verify:prod": "node scripts/verify-prod.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.3",

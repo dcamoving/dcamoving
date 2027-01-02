@@ -1,25 +1,19 @@
 import crypto from 'crypto';
 import { getRedisConfig } from '@/lib/rate-limit';
+import { getSigningSecret } from '@/lib/request-security';
 
 const CHALLENGE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 const VERIFIED_TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
-const VERIFIED_TOKEN_TTL_SECONDS = Math.ceil(VERIFIED_TOKEN_TTL_MS / 1000);
+const TOKEN_TTL_SECONDS = Math.ceil(VERIFIED_TOKEN_TTL_MS / 1000);
 const MIN_SLIDE_DURATION_MS = 80;
+const MAX_NONCE_ENTRIES = 5000;
+const REDIS_TIMEOUT_MS = 2500;
 
-// Warm-instance store for single-use verified token nonces (nonce -> expiresAtMs)
+// Warm-instance store for single-use challenge & verified nonces
 const usedNonceStore = new Map<string, number>();
 
-function getSecret(): string {
-  const secret = process.env.HUMAN_CHECK_SECRET || process.env.RESEND_API_KEY;
-  if (secret) return secret;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('HUMAN_CHECK_SECRET must be configured in production.');
-  }
-  return 'dca-moving-human-check-local-secret';
-}
-
 function sign(payloadBase64: string): string {
-  return crypto.createHmac('sha256', getSecret()).update(payloadBase64).digest('base64url');
+  return crypto.createHmac('sha256', getSigningSecret()).update(payloadBase64).digest('base64url');
 }
 
 function verifySignature(payloadBase64: string, signature: string): boolean {
@@ -28,6 +22,50 @@ function verifySignature(payloadBase64: string, signature: string): boolean {
   const expBuf = Buffer.from(expected);
   if (sigBuf.length !== expBuf.length) return false;
   return crypto.timingSafeEqual(sigBuf, expBuf);
+}
+
+function pruneUsedNonces() {
+  const now = Date.now();
+  for (const [nonce, expiresAt] of usedNonceStore.entries()) {
+    if (expiresAt <= now) {
+      usedNonceStore.delete(nonce);
+    }
+  }
+  while (usedNonceStore.size >= MAX_NONCE_ENTRIES) {
+    const firstKey = usedNonceStore.keys().next().value;
+    if (firstKey === undefined) break;
+    usedNonceStore.delete(firstKey);
+  }
+}
+
+async function consumeNonce(key: string, expiresAtMs: number): Promise<boolean> {
+  const redis = getRedisConfig();
+  if (redis) {
+    try {
+      const res = await fetch(
+        `${redis.url}/set/${encodeURIComponent(key)}/1?EX=${TOKEN_TTL_SECONDS}&NX=true`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${redis.token}` },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
+        },
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { result?: string | null };
+        return data?.result === 'OK';
+      }
+    } catch (err) {
+      console.error('Human-check Redis nonce error (falling back to memory):', err);
+    }
+  }
+
+  pruneUsedNonces();
+  if (usedNonceStore.has(key)) {
+    return false;
+  }
+  usedNonceStore.set(key, expiresAtMs);
+  return true;
 }
 
 interface ChallengePayload {
@@ -56,7 +94,7 @@ export function verifyChallengeAndIssueToken(
   challengeToken: string,
   progress: number,
   durationMs: number,
-): { ok: true; token: string } | { ok: false; error: string } {
+): { ok: true; token: string; challengeNonce: string; issuedAt: number } | { ok: false; error: string } {
   if (!challengeToken || typeof challengeToken !== 'string') {
     return { ok: false, error: 'Missing challenge token.' };
   }
@@ -78,7 +116,12 @@ export function verifyChallengeAndIssueToken(
     return { ok: false, error: 'Malformed challenge token.' };
   }
 
-  if (payload.type !== 'challenge' || typeof payload.issuedAt !== 'number') {
+  if (
+    payload.type !== 'challenge' ||
+    typeof payload.issuedAt !== 'number' ||
+    typeof payload.nonce !== 'string' ||
+    payload.nonce.length === 0
+  ) {
     return { ok: false, error: 'Invalid challenge payload.' };
   }
 
@@ -87,21 +130,35 @@ export function verifyChallengeAndIssueToken(
     return { ok: false, error: 'Challenge expired. Please try again.' };
   }
 
-  if (typeof progress !== 'number' || progress < 0.92) {
+  // Enforce minimum solve elapsed time server-side in production
+  if (process.env.NODE_ENV === 'production' && age < MIN_SLIDE_DURATION_MS) {
+    return { ok: false, error: 'Please slide across naturally to verify.' };
+  }
+
+  if (typeof progress !== 'number' || !Number.isFinite(progress) || progress < 0.92 || progress > 1) {
     return { ok: false, error: 'Please slide all the way across.' };
   }
 
-  if (typeof durationMs !== 'number' || durationMs < MIN_SLIDE_DURATION_MS) {
+  if (typeof durationMs !== 'number' || !Number.isFinite(durationMs) || durationMs < MIN_SLIDE_DURATION_MS) {
     return { ok: false, error: 'Please slide across naturally to verify.' };
   }
 
   const verifiedPayload: VerifiedPayload = {
     type: 'verified',
-    nonce: payload.nonce,
+    nonce: crypto.randomBytes(16).toString('hex'),
     verifiedAt: Date.now(),
   };
   const verifiedEncoded = Buffer.from(JSON.stringify(verifiedPayload)).toString('base64url');
-  return { ok: true, token: `${verifiedEncoded}.${sign(verifiedEncoded)}` };
+  return {
+    ok: true,
+    token: `${verifiedEncoded}.${sign(verifiedEncoded)}`,
+    challengeNonce: payload.nonce,
+    issuedAt: payload.issuedAt,
+  };
+}
+
+export async function consumeChallengeNonce(nonce: string, issuedAt: number): Promise<boolean> {
+  return consumeNonce(`hc:chal:${nonce}`, issuedAt + CHALLENGE_TTL_MS);
 }
 
 function parseVerifiedPayload(token: unknown): VerifiedPayload | null {
@@ -141,44 +198,8 @@ export function verifyHumanToken(token: unknown): boolean {
   return parseVerifiedPayload(token) !== null;
 }
 
-function pruneUsedNonces() {
-  const now = Date.now();
-  for (const [nonce, expiresAt] of usedNonceStore.entries()) {
-    if (expiresAt <= now) {
-      usedNonceStore.delete(nonce);
-    }
-  }
-}
-
 export async function consumeHumanToken(token: unknown): Promise<boolean> {
   const payload = parseVerifiedPayload(token);
   if (!payload) return false;
-
-  const nonceKey = `hc:used:${payload.nonce}`;
-  const redis = getRedisConfig();
-  if (redis) {
-    try {
-      const res = await fetch(
-        `${redis.url}/set/${encodeURIComponent(nonceKey)}/1?EX=${VERIFIED_TOKEN_TTL_SECONDS}&NX=true`,
-        {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${redis.token}` },
-          cache: 'no-store',
-        },
-      );
-      if (res.ok) {
-        const data = (await res.json()) as { result?: string | null };
-        return data?.result === 'OK';
-      }
-    } catch (err) {
-      console.error('Human-check Redis nonce error (falling back to memory):', err);
-    }
-  }
-
-  pruneUsedNonces();
-  if (usedNonceStore.has(payload.nonce)) {
-    return false;
-  }
-  usedNonceStore.set(payload.nonce, payload.verifiedAt + VERIFIED_TOKEN_TTL_MS);
-  return true;
+  return consumeNonce(`hc:used:${payload.nonce}`, payload.verifiedAt + VERIFIED_TOKEN_TTL_MS);
 }

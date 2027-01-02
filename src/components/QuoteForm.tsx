@@ -7,6 +7,7 @@ export default function QuoteForm() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [humanToken, setHumanToken] = useState('');
+  const [sliderResetKey, setSliderResetKey] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -25,8 +26,9 @@ export default function QuoteForm() {
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        if (response.status === 400) {
+        if (response.status === 400 && typeof body?.error === 'string' && body.error.toLowerCase().includes('verif')) {
           setHumanToken('');
+          setSliderResetKey((k) => k + 1);
         }
         setErrorMsg(
           typeof body?.error === 'string'
@@ -81,48 +83,33 @@ export default function QuoteForm() {
               Denis will be in touch with you shortly.
             </p>
           </div>
-        ) : status === 'error' ? (
-          <div
-            className="quote__form"
-            style={{ textAlign: 'center', color: '#fff', padding: '40px 0', display: 'block' }}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#ff4444"
-              strokeWidth="2"
-              style={{ width: '64px', height: '64px', margin: '0 auto 16px' }}
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="15" y1="9" x2="9" y2="15"></line>
-              <line x1="9" y1="9" x2="15" y2="15"></line>
-            </svg>
-            <h3 style={{ fontSize: '24px', marginBottom: '8px' }}>Request Not Sent</h3>
-            <p style={{ color: 'rgba(255,255,255,0.78)', marginBottom: '20px', marginInline: 'auto' }}>
-              {errorMsg || 'Please try again or contact us directly.'}
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-              <a
-                href="tel:+14168327474"
-                className="btn btn--outline"
-                style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}
-              >
-                Call (416) 832-7474
-              </a>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => {
-                  setStatus('idle');
-                  setErrorMsg('');
-                }}
-              >
-                Try Again
-              </button>
-            </div>
-          </div>
         ) : (
           <form className="quote__form" onSubmit={handleSubmit}>
+            {status === 'error' && (
+              <div
+                className="quote__field quote__field--full"
+                role="alert"
+                style={{
+                  background: 'rgba(239, 68, 68, 0.14)',
+                  border: '1px solid rgba(239, 68, 68, 0.45)',
+                  borderRadius: '10px',
+                  padding: '16px 20px',
+                  color: '#fff',
+                  textAlign: 'center',
+                }}
+              >
+                <p style={{ marginBottom: '12px', marginInline: 'auto', color: '#fecaca' }}>
+                  {errorMsg || 'Please try again or contact us directly.'}
+                </p>
+                <a
+                  href="tel:+14168327474"
+                  className="btn btn--outline"
+                  style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)', padding: '8px 18px', fontSize: '14px' }}
+                >
+                  Call (416) 832-7474
+                </a>
+              </div>
+            )}
             <div className="quote__field">
               <label className="quote__label" htmlFor="q-name">
                 Your Name
@@ -256,6 +243,7 @@ export default function QuoteForm() {
 
             <div className="quote__field quote__field--full">
               <SlideToVerify
+                key={sliderResetKey}
                 onVerified={setHumanToken}
                 label="Slide the moving truck across to verify"
               />
