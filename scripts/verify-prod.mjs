@@ -33,7 +33,11 @@ async function main() {
   for (const ogPath of ['/opengraph-image', '/white-glove/opengraph-image']) {
     const r = await fetch(`${BASE_URL}${ogPath}`, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(10000) });
     const ct = r.headers.get('content-type') || '';
-    assert(r.status === 200 && ct.includes('image/png'), `GET ${ogPath} returns 200 image/png (got ${r.status} ${ct})`);
+    const buf = await r.arrayBuffer();
+    assert(
+      r.status === 200 && ct.includes('image/png') && buf.byteLength > 1000,
+      `GET ${ogPath} returns 200 image/png (${buf.byteLength} bytes)`,
+    );
   }
 
   // 2c. Vercel Web Analytics & Speed Insights same-origin endpoints return 200
