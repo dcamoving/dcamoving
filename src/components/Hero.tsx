@@ -9,7 +9,7 @@ export default function Hero() {
       <div className="hero__bg" aria-hidden="true">
         <Image
           src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1400&q=80"
-          alt="Moving boxes"
+          alt="Modern Toronto residence"
           fill
           style={{ objectFit: 'cover' }}
           priority

@@ -8,6 +8,21 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/white-glove',
   },
+  openGraph: {
+    title: 'White-Glove & Luxury Estate Moving | DCA Moving',
+    description:
+      'Museum-grade fine art crating, antique logistics, multi-residence transitions, and discreet executive oversight across Toronto & the GTA.',
+    url: 'https://dcamoving.ca/white-glove',
+    siteName: 'DCA Moving',
+    locale: 'en_CA',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'White-Glove & Luxury Estate Moving | DCA Moving',
+    description:
+      'Private client logistics for luxury estates, fine art collections, and multi-residence relocations across Toronto & the GTA.',
+  },
 };
 
 export default function WhiteGlovePage() {

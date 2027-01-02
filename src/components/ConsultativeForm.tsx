@@ -1,6 +1,11 @@
 'use client';
 import { useState } from 'react';
 import SlideToVerify from '@/components/SlideToVerify';
+import {
+  trackHumanCheckComplete,
+  trackEstateSubmitted,
+  trackFormError,
+} from '@/lib/analytics';
 
 export default function ConsultativeForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -28,6 +33,7 @@ export default function ConsultativeForm() {
       });
 
       if (!response.ok) {
+        trackFormError('white_glove', response.status);
         const body = await response.json().catch(() => null);
         if (response.status === 400 && typeof body?.error === 'string' && body.error.toLowerCase().includes('verif')) {
           setHumanToken('');
@@ -41,6 +47,8 @@ export default function ConsultativeForm() {
         return;
       }
 
+      const nature = formData.get('Nature_of_Relocation');
+      trackEstateSubmitted(typeof nature === 'string' ? nature : undefined);
       setSubmitted(true);
     } catch (error) {
       console.error(error);
@@ -181,6 +189,7 @@ export default function ConsultativeForm() {
               onVerified={(token) => {
                 setHumanToken(token);
                 setErrorMsg('');
+                trackHumanCheckComplete('white_glove');
               }}
               label="Slide the moving truck across to verify"
             />

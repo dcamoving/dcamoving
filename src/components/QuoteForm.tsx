@@ -2,6 +2,11 @@
 
 import { useState } from 'react';
 import SlideToVerify from '@/components/SlideToVerify';
+import {
+  trackHumanCheckComplete,
+  trackQuoteSubmitted,
+  trackFormError,
+} from '@/lib/analytics';
 
 export default function QuoteForm() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -25,6 +30,7 @@ export default function QuoteForm() {
       });
 
       if (!response.ok) {
+        trackFormError('contact', response.status);
         const body = await response.json().catch(() => null);
         if (response.status === 400 && typeof body?.error === 'string' && body.error.toLowerCase().includes('verif')) {
           setHumanToken('');
@@ -38,6 +44,13 @@ export default function QuoteForm() {
         setStatus('error');
         return;
       }
+      const homeSize = formData.get('Home_Size');
+      const contactMethod = formData.get('Contact_Method');
+      trackQuoteSubmitted(
+        'contact',
+        typeof homeSize === 'string' ? homeSize : undefined,
+        typeof contactMethod === 'string' ? contactMethod : undefined,
+      );
       setStatus('success');
     } catch (error) {
       console.error(error);
@@ -244,7 +257,10 @@ export default function QuoteForm() {
             <div className="quote__field quote__field--full">
               <SlideToVerify
                 key={sliderResetKey}
-                onVerified={setHumanToken}
+                onVerified={(token) => {
+                  setHumanToken(token);
+                  trackHumanCheckComplete('contact');
+                }}
                 label="Slide the moving truck across to verify"
               />
             </div>

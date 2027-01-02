@@ -57,7 +57,8 @@ export default function PrivacyPolicy() {
           </p>
           <ul style={{ listStyleType: 'disc', paddingLeft: '24px', marginBottom: '16px' }}>
             <li style={{ marginBottom: '8px' }}><strong>Essential Security Cookie (<code>dca_req_cd</code>):</strong> When you submit an estimate request, we set a signed, HttpOnly cookie lasting 12 hours solely to prevent duplicate or automated spam submissions.</li>
-            <li style={{ marginBottom: '8px' }}><strong>Google Analytics:</strong> We use Google Analytics to measure aggregated page visits and site performance. You may opt out via your browser settings or Google&apos;s opt-out tools.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Google Analytics:</strong> We use Google Analytics to measure aggregated page visits, anonymized interaction events (such as form step completions, property size, preferred contact method, move type, and phone clicks — without sending names, email addresses, phone numbers, or street addresses), and site performance. You may opt out via your browser settings or Google&apos;s opt-out tools.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Vercel Web Analytics &amp; Speed Insights:</strong> We use cookieless, privacy-friendly Vercel telemetry to monitor aggregated page traffic and real-user Core Web Vitals loading speed.</li>
             <li style={{ marginBottom: '8px' }}><strong>Email Delivery (Resend):</strong> Form submissions are transmitted securely via Resend to deliver your inquiry to Denis and send you a confirmation receipt.</li>
             <li style={{ marginBottom: '8px' }}><strong>Google Maps:</strong> Our Service Areas section embeds a Google Map showing our Concord, ON office location.</li>
           </ul>

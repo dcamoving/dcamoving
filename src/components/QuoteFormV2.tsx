@@ -2,6 +2,12 @@
 
 import { useState, useRef, useEffect } from 'react';
 import SlideToVerify from '@/components/SlideToVerify';
+import {
+  trackQuoteStep,
+  trackHumanCheckComplete,
+  trackQuoteSubmitted,
+  trackFormError,
+} from '@/lib/analytics';
 
 export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
   const [step, setStep] = useState(1);
@@ -43,13 +49,16 @@ export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
     if (step === 1) {
       if (!humanToken) {
         setShowHumanCheck(true);
+        trackQuoteStep(idPrefix, 'human_check');
         return;
       }
       setStep(2);
+      trackQuoteStep(idPrefix, 2);
       return;
     }
     if (step === 2 && formData.Home_Size) {
       setStep(3);
+      trackQuoteStep(idPrefix, 3);
     }
   };
 
@@ -63,10 +72,12 @@ export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
 
   const handleHumanVerified = (token: string) => {
     setHumanToken(token);
+    trackHumanCheckComplete(idPrefix);
     if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     advanceTimerRef.current = setTimeout(() => {
       setShowHumanCheck(false);
       setStep(2);
+      trackQuoteStep(idPrefix, 2);
     }, 350);
   };
 
@@ -103,6 +114,7 @@ export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
       });
 
       if (!response.ok) {
+        trackFormError(idPrefix, response.status);
         const body = await response.json().catch(() => null);
         if (response.status === 400) {
           setHumanToken('');
@@ -115,6 +127,7 @@ export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
         setStatus('error');
         return;
       }
+      trackQuoteSubmitted(idPrefix, formData.Home_Size, formData.Contact_Method);
       setStatus('success');
     } catch (error) {
       console.error(error);

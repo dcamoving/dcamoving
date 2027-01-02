@@ -29,7 +29,20 @@ async function main() {
     assert(r.status === 200, `GET ${path} returns 200 (got ${r.status})`);
   }
 
-  // 3. Removed/legacy routes return 404
+  // 2b. Branded Open Graph PNG images return 200 image/png
+  for (const ogPath of ['/opengraph-image', '/white-glove/opengraph-image']) {
+    const r = await fetch(`${BASE_URL}${ogPath}`, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(10000) });
+    const ct = r.headers.get('content-type') || '';
+    assert(r.status === 200 && ct.includes('image/png'), `GET ${ogPath} returns 200 image/png (got ${r.status} ${ct})`);
+  }
+
+  // 2c. Vercel Web Analytics & Speed Insights same-origin endpoints return 200
+  if (BASE_URL === 'https://dcamoving.ca') {
+    for (const telemetryPath of ['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js']) {
+      const r = await fetch(`${BASE_URL}${telemetryPath}`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(8000) });
+      assert(r.status === 200, `GET ${telemetryPath} returns 200 (got ${r.status})`);
+    }
+  }
   for (const path of ['/index.html', '/test-voice.html', '/welcome.wav', '/preview']) {
     const r = await fetch(`${BASE_URL}${path}`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(8000) });
     assert(r.status === 404, `Removed route ${path} returns 404 (got ${r.status})`);
@@ -52,12 +65,21 @@ async function main() {
     assert(Boolean(homeRes.headers.get(header)), `Header ${header} is present`);
   }
   assert(!homeRes.headers.get('x-powered-by'), 'Header x-powered-by is stripped');
+  assert(
+    (homeRes.headers.get('content-security-policy') || '').includes('va.vercel-scripts.com'),
+    'CSP permits va.vercel-scripts.com for Vercel Analytics & Speed Insights',
+  );
 
   // 5. Content & SEO assertions
   const homeHtml = await homeRes.text();
   assert(homeHtml.includes('https://dcamoving.ca'), 'Homepage includes canonical https://dcamoving.ca');
   assert(homeHtml.includes('hello@dcamoving.ca'), 'Homepage includes hello@dcamoving.ca');
   assert(!homeHtml.includes('info@dcamoving.com'), 'Homepage does not contain legacy info@dcamoving.com');
+  assert(homeHtml.includes('hasOfferCatalog'), 'Homepage JSON-LD includes Service OfferCatalog schema');
+  assert(
+    homeHtml.includes('opengraph-image') && !homeHtml.includes('og:image" content="https://images.unsplash.com'),
+    'Homepage uses branded opengraph-image instead of Unsplash stock',
+  );
 
   const wgHtml = await (await fetch(`${BASE_URL}/white-glove`, { signal: AbortSignal.timeout(8000) })).text();
   assert(!wgHtml.includes('Preview Environment'), '/white-glove has no Preview Environment banner');

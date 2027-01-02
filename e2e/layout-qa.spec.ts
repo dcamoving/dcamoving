@@ -1,10 +1,17 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Cross-Device Layout QA', () => {
-  const routes = ['/', '/contact', '/white-glove'];
+  const routes = ['/', '/contact', '/white-glove', '/privacy'];
 
   for (const route of routes) {
-    test(`Check for horizontal overflow and anomalies on ${route}`, async ({ page }) => {
+    test(`Check for horizontal overflow, CSP errors, and anomalies on ${route}`, async ({ page }) => {
+      const cspViolations: string[] = [];
+      page.on('console', (msg) => {
+        if (msg.type() === 'error' && msg.text().toLowerCase().includes('content security policy')) {
+          cspViolations.push(msg.text());
+        }
+      });
+
       await page.goto(route);
 
       // Check for body overflow
@@ -12,17 +19,15 @@ test.describe('Cross-Device Layout QA', () => {
         return document.documentElement.scrollWidth > window.innerWidth;
       });
 
-      expect(hasHorizontalScroll).toBe(false); // Fails if page has horizontal scrolling
+      expect(hasHorizontalScroll).toBe(false);
 
       // Check for elements overflowing their containers
       const overflowingElements = await page.evaluate(() => {
         const all = document.querySelectorAll('*');
         const overflows: string[] = [];
-        all.forEach(el => {
-          // Ignore HTML, BODY, and scripts/styles
+        all.forEach((el) => {
           if (['HTML', 'BODY', 'SCRIPT', 'STYLE', 'META', 'HEAD'].includes(el.tagName)) return;
           if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) {
-            // Some elements like inputs might natively have scrollWidth > clientWidth if text is long, ignore them
             if (['INPUT', 'TEXTAREA'].includes(el.tagName)) return;
             overflows.push(`${el.tagName}.${el.className}`);
           }
@@ -30,9 +35,9 @@ test.describe('Cross-Device Layout QA', () => {
         return overflows;
       });
 
-      console.log(`Overflowing elements on ${route}:`, overflowingElements);
       expect(overflowingElements).toEqual([]);
-      
+      expect(cspViolations).toEqual([]);
+
       // Basic visibility checks for key elements
       if (route === '/') {
         await expect(page.locator('.header')).toBeVisible();
