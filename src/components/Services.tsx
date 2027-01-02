@@ -2,7 +2,7 @@ export default function Services() {
   const services = [
     {
       title: 'Fine Art & Antiques',
-      desc: 'Museum-grade archival wraps, custom wooden crating, and precise environmental control for irreplaceable assets.',
+      desc: "Careful wrapping and custom crating for the pieces you can't replace. Tell Denis what they are, and we'll plan around them.",
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -13,7 +13,7 @@ export default function Services() {
     },
     {
       title: 'Estate & Multi-Residence',
-      desc: 'Complex logistical sequencing, floor plan analysis, and dedicated executive oversight for seamless luxury transitions.',
+      desc: 'Large homes and multiple addresses, planned room by room and in the right order, with owner-led coordination.',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
@@ -23,7 +23,7 @@ export default function Services() {
     },
     {
       title: 'Local & Long-Distance',
-      desc: 'Toronto, the GTA, or cross-country. Transparent hourly rates for standard residential and apartment moves.',
+      desc: 'Toronto, the GTA, and beyond. Clear hourly rates for local home and apartment moves, and a direct conversation about longer routes.',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="12" cy="12" r="10" />
@@ -33,7 +33,7 @@ export default function Services() {
     },
     {
       title: 'Office & Commercial',
-      desc: 'Minimize downtime. We relocate offices efficiently — servers, executive suites, and corporate assets.',
+      desc: 'We plan around your working hours to limit downtime, from desks and executive suites to servers and equipment.',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="2" y="7" width="20" height="14" rx="2" />
@@ -43,8 +43,8 @@ export default function Services() {
       ),
     },
     {
-      title: 'Aesthetic Unpacking',
-      desc: 'White-glove unpacking services. We recreate your living space, referencing floor plans for precise designer furniture placement.',
+      title: 'Unpacking & Placement',
+      desc: 'We unpack and set furniture where you want it, following your floor plan, so your new place feels like home sooner.',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
@@ -54,8 +54,8 @@ export default function Services() {
       ),
     },
     {
-      title: 'Secure Storage',
-      desc: 'From standard POD loading to optional climate-controlled storage locations.',
+      title: 'Storage Options',
+      desc: 'Between homes? Ask us about POD loading and climate-controlled storage options.',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
@@ -70,10 +70,11 @@ export default function Services() {
         <div className="reveal">
           <span className="section-label">What We Do</span>
           <h2 id="services-heading" className="section-title">
-            Logistics for Every Tier.
+            Every Move, Handled With Care.
           </h2>
           <p className="section-subtitle">
-            From efficient standard residential moves to complex luxury estate transitions, we possess the capabilities to execute flawlessly at any scale.
+            From apartment moves to estate transitions across Toronto and the GTA, Denis and the
+            team treat your home like their own.
           </p>
         </div>
 

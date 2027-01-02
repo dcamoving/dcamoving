@@ -1,36 +1,39 @@
 export default function Methodology() {
+  const steps = [
+    {
+      title: '1. Denis Walks Through Your Move',
+      desc: 'For your estimate, Denis looks at your home, access points, elevators, and special pieces. For larger moves, we also review the destination.',
+    },
+    {
+      title: '2. Your Home Is Protected First',
+      desc: 'Floor runners and corner guards go in before the first item moves. Furniture is blanketed and shrink-wrapped before it leaves the room.',
+    },
+    {
+      title: '3. Your Valuables Are Accounted For',
+      desc: 'We note high-value items and their condition before moving them, then check them with you at final placement.',
+    },
+  ];
+
   return (
-    <section className="methodology" style={{ padding: '60px 0', backgroundColor: 'var(--cream)' }}>
+    <section className="methodology" aria-labelledby="methodology-heading">
       <div className="container">
         <div className="reveal" style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <span className="section-label">Our Process</span>
-          <h2 className="section-title">Risk Mitigation &amp; Flawless Execution</h2>
+          <span className="section-label">How We Protect Your Move</span>
+          <h2 id="methodology-heading" className="section-title">
+            Planned by the Owner. Protected From the Start.
+          </h2>
           <p className="section-subtitle" style={{ marginInline: 'auto' }}>
-            We operate on a stringent methodology designed to eliminate risk and ensure asset preservation.
+            Since 2017, Denis has run DCA Moving on a simple idea: treat every home like your own.
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '30px' }}>
-          <div className="reveal" style={{ backgroundColor: '#fff', padding: '30px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-            <h3 style={{ fontSize: '1.25rem', marginBottom: '15px', color: 'var(--navy)' }}>1. Environmental Evaluation</h3>
-            <p style={{ color: 'var(--gray-500)', lineHeight: '1.6' }}>
-              For complex moves, we conduct thorough origin and destination evaluations, analyzing floor plans, elevator dimensions, and architectural constraints prior to move day.
-            </p>
-          </div>
-
-          <div className="reveal" style={{ backgroundColor: '#fff', padding: '30px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-            <h3 style={{ fontSize: '1.25rem', marginBottom: '15px', color: 'var(--navy)' }}>2. Granular Inventory Tracking</h3>
-            <p style={{ color: 'var(--gray-500)', lineHeight: '1.6' }}>
-              High-value items are documented comprehensively. We track asset condition and ensure perfect accountability from origin to final placement.
-            </p>
-          </div>
-
-          <div className="reveal" style={{ backgroundColor: '#fff', padding: '30px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-            <h3 style={{ fontSize: '1.25rem', marginBottom: '15px', color: 'var(--navy)' }}>3. Institutional Protection Protocols</h3>
-            <p style={{ color: 'var(--gray-500)', lineHeight: '1.6' }}>
-              We utilize floor runners, corner guards, and structural protection before a single item is moved, ensuring total architectural preservation.
-            </p>
-          </div>
+        <div className="methodology__grid">
+          {steps.map((step, idx) => (
+            <article key={idx} className="methodology-card reveal">
+              <h3 className="methodology-card__title">{step.title}</h3>
+              <p className="methodology-card__desc">{step.desc}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>

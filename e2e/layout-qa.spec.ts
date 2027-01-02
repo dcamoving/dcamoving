@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Cross-Device Layout QA', () => {
-  const routes = ['/', '/contact', '/white-glove', '/privacy'];
+  const routes = ['/', '/contact', '/white-glove', '/privacy', '/movers/toronto', '/movers/bridle-path'];
 
   for (const route of routes) {
     test(`Check for horizontal overflow, CSP errors, and anomalies on ${route}`, async ({ page }) => {

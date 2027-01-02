@@ -44,15 +44,15 @@ export default function Hero() {
         </p>
 
         <div className="hero__ctas" style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
-          <HashLink href="/#contact" className="btn btn--primary">
+          <HashLink href="/#hero-quote" className="btn btn--primary">
             Request Estimate
           </HashLink>
           <Link href="/white-glove" className="btn btn--outline" style={{ borderColor: '#d4af37', color: '#d4af37', backgroundColor: 'transparent' }}>
-            Request Consultative Estate Plan
+            Plan an Estate Move
           </Link>
         </div>
 
-        <div className="hero__form-wrapper" style={{ marginTop: '30px', marginBottom: '40px' }}>
+        <div id="hero-quote" className="hero__form-wrapper" style={{ marginTop: '30px', marginBottom: '40px' }}>
           <QuoteFormV2 idPrefix="hero" />
         </div>
 

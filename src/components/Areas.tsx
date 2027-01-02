@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import HashLink from '@/components/HashLink';
+import { getServiceAreaSlugByName } from '@/lib/service-areas';
 
 export default function Areas() {
   const chips = [
@@ -86,11 +88,21 @@ export default function Areas() {
         </div>
 
         <div className="areas__chips reveal">
-          {chips.map((chip, idx) => (
-            <HashLink key={idx} href="/#contact" className="area-chip">
-              {chip}
-            </HashLink>
-          ))}
+          {chips.map((chip, idx) => {
+            const areaSlug = getServiceAreaSlugByName(chip);
+            if (areaSlug) {
+              return (
+                <Link key={idx} href={`/movers/${areaSlug}`} className="area-chip">
+                  {chip}
+                </Link>
+              );
+            }
+            return (
+              <HashLink key={idx} href="/#contact" className="area-chip">
+                {chip}
+              </HashLink>
+            );
+          })}
         </div>
 
         <div className="areas__map reveal">

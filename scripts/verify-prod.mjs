@@ -24,7 +24,19 @@ async function main() {
   }
 
   // 2. Primary routes return 200
-  for (const path of ['/', '/white-glove', '/contact', '/privacy', '/robots.txt', '/sitemap.xml']) {
+  const localAreaRoutes = [
+    '/movers/toronto',
+    '/movers/forest-hill',
+    '/movers/bridle-path',
+    '/movers/lawrence-park',
+    '/movers/leaside',
+    '/movers/north-york',
+    '/movers/vaughan',
+    '/movers/richmond-hill',
+    '/movers/oakville',
+    '/movers/mississauga',
+  ];
+  for (const path of ['/', '/white-glove', '/contact', '/privacy', '/robots.txt', '/sitemap.xml', ...localAreaRoutes]) {
     const r = await fetch(`${BASE_URL}${path}`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(8000) });
     assert(r.status === 200, `GET ${path} returns 200 (got ${r.status})`);
   }
@@ -93,8 +105,10 @@ async function main() {
 
   const sitemapXml = await (await fetch(`${BASE_URL}/sitemap.xml`, { signal: AbortSignal.timeout(8000) })).text();
   assert(
-    ['https://dcamoving.ca', '/white-glove', '/contact', '/privacy'].every((s) => sitemapXml.includes(s)),
-    'sitemap.xml lists all public routes',
+    ['https://dcamoving.ca', '/white-glove', '/contact', '/privacy', '/movers/toronto', '/movers/bridle-path', '/movers/vaughan'].every((s) =>
+      sitemapXml.includes(s),
+    ),
+    'sitemap.xml lists all public and local GTA routes',
   );
 
   // 6. API security assertions

@@ -1,9 +1,17 @@
 import type { MetadataRoute } from 'next';
+import { SERVICE_AREAS } from '@/lib/service-areas';
 
 const BASE_URL = 'https://dcamoving.ca';
-const LAST_MODIFIED = '2027-01-01';
+const LAST_MODIFIED = '2027-01-02';
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const localAreaEntries: MetadataRoute.Sitemap = SERVICE_AREAS.map((area) => ({
+    url: `${BASE_URL}/movers/${area.slug}`,
+    lastModified: LAST_MODIFIED,
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }));
+
   return [
     {
       url: BASE_URL,
@@ -17,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.9,
     },
+    ...localAreaEntries,
     {
       url: `${BASE_URL}/contact`,
       lastModified: LAST_MODIFIED,
