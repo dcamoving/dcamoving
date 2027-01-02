@@ -1,0 +1,12 @@
+.git
+.agents
+.env*
+Vercel token.txt
+node_modules
+.next
+playwright-report
+test-results
+screenshots
+e2e
+generate_audio.ps1
+dcamoving_*_qr.png
