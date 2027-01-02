@@ -27,7 +27,7 @@ export default function Home() {
       <FAQ />
 
       {/* Bottom Quote Form Section */}
-      <div id="contact" style={{ backgroundColor: 'var(--navy)', paddingTop: '60px' }}>
+      <div id="contact" style={{ backgroundColor: 'var(--navy)' }}>
         <QuoteFormV2 idPrefix="bottom" />
       </div>
     </main>

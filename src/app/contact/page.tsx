@@ -11,10 +11,8 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <main id="main">
-      <div style={{ backgroundColor: 'var(--navy)', paddingTop: '120px', paddingBottom: '60px', minHeight: '100vh' }}>
-        <QuoteForm />
-      </div>
+    <main id="main" style={{ backgroundColor: 'var(--navy)' }}>
+      <QuoteForm headingAs="h1" />
     </main>
   );
 }

@@ -1,6 +1,15 @@
 import type { Metadata } from 'next';
+import { Cormorant_Garamond } from 'next/font/google';
 import WhiteGloveHero from '@/components/WhiteGloveHero';
 import WhiteGloveFaq from '@/components/WhiteGloveFaq';
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--wg-serif',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'White-Glove & Estate Moving | DCA Moving',
@@ -90,10 +99,11 @@ const WHITE_GLOVE_FAQS = [
 
 export default function WhiteGlovePage() {
   return (
-    <main id="main" className="bg-slate-950 font-sans text-slate-300 selection:bg-amber-500/30">
-      <div id="wg-consultation">
-        <WhiteGloveHero />
-      </div>
+    <main
+      id="main"
+      className={`${cormorant.variable} bg-slate-950 text-slate-300 selection:bg-amber-500/30 selection:text-white`}
+    >
+      <WhiteGloveHero />
 
       {/* Specialized Services */}
       <section className="wg-capabilities-section">
@@ -101,6 +111,7 @@ export default function WhiteGlovePage() {
 
         <div className="container relative z-10">
           <div className="wg-capabilities-header">
+            <span className="wg-eyebrow">Bespoke Capabilities</span>
             <h2 className="wg-capabilities-title">Specialized Capabilities</h2>
             <p className="wg-capabilities-desc">
               Our elite relocation teams are strictly vetted and equipped to manage the most
@@ -112,14 +123,16 @@ export default function WhiteGlovePage() {
           <div className="wg-capabilities-grid">
             {/* Capability 1 */}
             <div className="wg-capability-card">
-              <div className="wg-capability-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                  <polyline points="21 15 16 10 5 21"></polyline>
-                </svg>
+              <div className="wg-capability-head">
+                <div className="wg-capability-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                </div>
+                <h3 className="wg-capability-name">Fine Art &amp; Antique Logistics</h3>
               </div>
-              <h3 className="wg-capability-name">Fine Art &amp; Antique Logistics</h3>
               <p className="wg-capability-text">
                 Museum-grade packing and secure transport for priceless collections, heirlooms, and
                 investments. We mitigate every risk variable during transit.
@@ -133,13 +146,15 @@ export default function WhiteGlovePage() {
 
             {/* Capability 2 */}
             <div className="wg-capability-card">
-              <div className="wg-capability-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
+              <div className="wg-capability-head">
+                <div className="wg-capability-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                  </svg>
+                </div>
+                <h3 className="wg-capability-name">Estate &amp; Multi-Residence</h3>
               </div>
-              <h3 className="wg-capability-name">Estate &amp; Multi-Residence</h3>
               <p className="wg-capability-text">
                 Flawless execution of simultaneous property transitions, ensuring that your
                 lifestyle is maintained without interruption during the move.
@@ -153,14 +168,16 @@ export default function WhiteGlovePage() {
 
             {/* Capability 3 */}
             <div className="wg-capability-card">
-              <div className="wg-capability-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
-                  <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                  <line x1="12" y1="22.08" x2="12" y2="12" />
-                </svg>
+              <div className="wg-capability-head">
+                <div className="wg-capability-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                    <line x1="12" y1="22.08" x2="12" y2="12" />
+                  </svg>
+                </div>
+                <h3 className="wg-capability-name">Aesthetic Unpacking</h3>
               </div>
-              <h3 className="wg-capability-name">Aesthetic Unpacking</h3>
               <p className="wg-capability-text">
                 Beyond mere box removal, our teams recreate your living space down to the precise
                 placement of designer furniture, décor, and personal items.
@@ -174,13 +191,15 @@ export default function WhiteGlovePage() {
 
             {/* Capability 4 */}
             <div className="wg-capability-card">
-              <div className="wg-capability-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                  <path d="M22 6l-10 7L2 6" />
-                </svg>
+              <div className="wg-capability-head">
+                <div className="wg-capability-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <path d="M22 6l-10 7L2 6" />
+                  </svg>
+                </div>
+                <h3 className="wg-capability-name">Premium Storage &amp; Vaulting</h3>
               </div>
-              <h3 className="wg-capability-name">Premium Storage &amp; Vaulting</h3>
               <p className="wg-capability-text">
                 Highly secure, climate-stabilized storage facilities designed exclusively for
                 high-net-worth inventory, art collections, and temporary staging.
@@ -267,31 +286,27 @@ export default function WhiteGlovePage() {
 
       {/* Closing Concierge CTA */}
       <section className="wg-cta-section" aria-labelledby="wg-cta-heading">
-        <div className="container container--narrow" style={{ textAlign: 'center' }}>
+        <div className="container container--narrow text-center">
           <span className="wg-eyebrow">Direct Owner Access</span>
-          <h2 id="wg-cta-heading" className="wg-capabilities-title" style={{ marginBottom: '16px' }}>
+          <h2 id="wg-cta-heading" className="wg-capabilities-title">
             Tell Denis What Matters Most.
           </h2>
-          <p className="wg-capabilities-desc" style={{ marginInline: 'auto', marginBottom: '36px' }}>
+          <p className="wg-capabilities-desc wg-cta-desc">
             Owner-operated since 2017, with a 5.0 ★ Google rating and 200+ reviews. Call{' '}
-            <a href="tel:+14168327474" style={{ color: '#fbbf24', textDecoration: 'underline' }}>
+            <a href="tel:+14168327474" className="wg-inline-link">
               (416) 832-7474
             </a>
             , email{' '}
-            <a href="mailto:hello@dcamoving.ca" style={{ color: '#fbbf24', textDecoration: 'underline' }}>
+            <a href="mailto:hello@dcamoving.ca" className="wg-inline-link">
               hello@dcamoving.ca
             </a>
             , or request a private walkthrough above.
           </p>
-          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="wg-cta-actions">
             <a href="#wg-consultation" className="wg-cta-btn">
               Request a Private Consultation
             </a>
-            <a
-              href="tel:+14168327474"
-              className="btn btn--outline"
-              style={{ borderColor: 'rgba(245, 158, 11, 0.5)', color: '#fbbf24' }}
-            >
+            <a href="tel:+14168327474" className="btn btn--outline wg-cta-outline">
               Call Denis: (416) 832-7474
             </a>
           </div>

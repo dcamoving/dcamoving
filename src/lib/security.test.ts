@@ -20,12 +20,21 @@ import {
   escapeHtml,
   sanitizeHeaderValue,
   isValidEmail,
+  isDisallowedEmailDomain,
+  isValidPhone,
+  hasSqlInjectionPattern,
   validateLeadForm,
 } from '@/lib/form-validation';
 import {
   verifySameOrigin,
   sanitizeInboundHtml,
 } from '@/lib/request-security';
+import {
+  extractRequestTelemetry,
+  assessLeadSubmissionRisk,
+  renderTelemetryHtmlBlock,
+  isPublicRoutableIp,
+} from '@/lib/security-telemetry';
 import { POST as inboundPost } from '@/app/api/inbound/route';
 
 describe('human-check HMAC tokens', () => {
@@ -59,7 +68,7 @@ describe('form validation, HTML escaping, and customer receipt safety', () => {
     const fd = new FormData();
     fd.append('Name', '<script>alert(1)</script> Jane');
     fd.append('Phone', '(416) 555-0199');
-    fd.append('Email', 'jane@example.com');
+    fd.append('Email', 'jane@dcamoving-client.ca');
     fd.append('Notes', 'Line 1\n<a href="https://evil.test">Click</a>');
     fd.append('Injected_Field', '<img src=x onerror=alert(1)>');
 
@@ -89,8 +98,44 @@ describe('form validation, HTML escaping, and customer receipt safety', () => {
     const oversized = new FormData();
     oversized.append('Name', 'A'.repeat(200));
     oversized.append('Phone', '4165550199');
-    oversized.append('Email', 'jane@example.com');
+    oversized.append('Email', 'jane@dcamoving-client.ca');
     expect(validateLeadForm(oversized, 'quote').ok).toBe(false);
+
+    // Reserved dummy test domains must be rejected
+    const dummyDomain = new FormData();
+    dummyDomain.append('Name', 'Probe');
+    dummyDomain.append('Phone', '(416) 832-7474');
+    dummyDomain.append('Email', 'probe@example.com');
+    const dummyRes = validateLeadForm(dummyDomain, 'quote');
+    expect(dummyRes.ok).toBe(false);
+    if (!dummyRes.ok) expect(dummyRes.code).toBe('blocked_test_domain');
+
+    // SQLi probe payloads must be rejected with sqli_probe code
+    const sqli = new FormData();
+    sqli.append('Name', "x' OR SLEEP(5)-- -");
+    sqli.append('Phone', '(416) 832-7474');
+    sqli.append('Email', 'real@gmail.com');
+    const sqliRes = validateLeadForm(sqli, 'quote');
+    expect(sqliRes.ok).toBe(false);
+    if (!sqliRes.ok) expect(sqliRes.code).toBe('sqli_probe');
+
+    // Fake / too-short phone numbers must be rejected
+    const fakePhone = new FormData();
+    fakePhone.append('Name', 'Fake Caller');
+    fakePhone.append('Phone', '5555555555');
+    fakePhone.append('Email', 'real@gmail.com');
+    expect(validateLeadForm(fakePhone, 'quote').ok).toBe(false);
+
+    expect(isDisallowedEmailDomain('probe@example.com')).toBe(true);
+    expect(isDisallowedEmailDomain('bot@test.com')).toBe(true);
+    expect(isDisallowedEmailDomain('hello@dcamoving.ca')).toBe(false);
+    expect(isValidPhone('(416) 832-7474')).toBe(true);
+    expect(isValidPhone('+1 647-685-5734')).toBe(true);
+    expect(isValidPhone('5555555555')).toBe(false);
+    expect(isValidPhone('000-000-0000')).toBe(false);
+    expect(isValidPhone('12345')).toBe(false);
+    expect(hasSqlInjectionPattern("x' OR SLEEP(9)-- -")).toBe(true);
+    expect(hasSqlInjectionPattern('Satya Srikanth')).toBe(false);
 
     expect(isValidEmail('hello@dcamoving.ca')).toBe(true);
     expect(isValidEmail('bad email@dcamoving.ca')).toBe(false);
@@ -232,5 +277,72 @@ describe('12-hour rate limiter & cookie safety', () => {
     const blocked = await checkBurstRateLimit(fourthReq, opts);
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
+  });
+});
+
+describe('security telemetry and B2B spam risk classification', () => {
+  it('extracts decoded Vercel geo/ASN headers and renders safe internal HTML', () => {
+    const req = new Request('https://dcamoving.ca/api/quote', {
+      method: 'POST',
+      headers: {
+        'x-vercel-forwarded-for': '198.51.100.42',
+        'x-vercel-ip-city': 'North%20York',
+        'x-vercel-ip-country-region': 'ON',
+        'x-vercel-ip-country': 'CA',
+        'x-vercel-ip-as-number': '812',
+        'user-agent': 'Mozilla/5.0 <script>alert(1)</script>',
+        referer: 'https://dcamoving.ca/white-glove',
+      },
+    });
+
+    const t = extractRequestTelemetry(req);
+    expect(t.ip).toBe('198.51.100.42');
+    expect(t.city).toBe('North York');
+    expect(t.region).toBe('ON');
+    expect(t.country).toBe('CA');
+    expect(t.asn).toBe('AS812');
+    expect(isPublicRoutableIp('198.51.100.42')).toBe(true);
+    expect(isPublicRoutableIp('127.0.0.1')).toBe(false);
+    expect(isPublicRoutableIp('192.168.1.5')).toBe(false);
+
+    const html = renderTelemetryHtmlBlock(t, { riskReasons: ['B2B AI receptionist pitch'] });
+    expect(html).toContain('North York, ON, CA');
+    expect(html).toContain('https://ipinfo.io/198.51.100.42');
+    expect(html).toContain('AS812');
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('Flagged as Possible Spam');
+  });
+
+  it('flags B2B cold-pitch spam while keeping genuine GTA moving leads clean', () => {
+    const aiSpam = assessLeadSubmissionRisk(
+      {
+        Origin: '26 Alberta Drive, Vaughan, Ontario L4K 5A3',
+        Destination: '26 Alberta Drive, Vaughan, Ontario L4K 5A3',
+        Additional_Context: "I'm Ray from AlloEva. We built Eva, a 24/7 AI receptionist.",
+      },
+      'estate',
+    );
+    expect(aiSpam.suspicious).toBe(true);
+    expect(aiSpam.reasons.length).toBeGreaterThanOrEqual(2);
+
+    const vaSpam = assessLeadSubmissionRisk(
+      {
+        Notes: 'We give you a trained Virtual Assistant at a fraction of the cost. To unsubscribe, reply STOP.',
+      },
+      'quote',
+    );
+    expect(vaSpam.suspicious).toBe(true);
+
+    const realLead = assessLeadSubmissionRisk(
+      {
+        Move_From: '88 Bathurst St, Toronto',
+        Move_To: '225 Webb Drive, Mississauga',
+        Move_Date: '2027-01-07',
+        Notes: '2 bedroom condo, elevator booked from 9am to noon.',
+      },
+      'quote',
+    );
+    expect(realLead.suspicious).toBe(false);
+    expect(realLead.reasons).toHaveLength(0);
   });
 });

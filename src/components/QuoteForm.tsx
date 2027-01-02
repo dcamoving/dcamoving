@@ -8,7 +8,8 @@ import {
   trackFormError,
 } from '@/lib/analytics';
 
-export default function QuoteForm() {
+export default function QuoteForm({ headingAs = 'h2' }: { headingAs?: 'h1' | 'h2' }) {
+  const HeadingTag = headingAs;
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [humanToken, setHumanToken] = useState('');
@@ -64,9 +65,9 @@ export default function QuoteForm() {
       <div className="container">
         <div style={{ textAlign: 'center' }}>
           <span className="section-label">Get an Estimate</span>
-          <h2 id="quote-heading" className="section-title" style={{ color: '#fff' }}>
+          <HeadingTag id="quote-heading" className="section-title" style={{ color: '#fff' }}>
             Ready to Move? Let&apos;s Talk.
-          </h2>
+          </HeadingTag>
           <p
             className="section-subtitle"
             style={{ marginInline: 'auto', color: 'rgba(255,255,255,0.6)' }}
@@ -147,7 +148,7 @@ export default function QuoteForm() {
                 type="tel"
                 id="q-phone"
                 name="Phone"
-                placeholder="(416) 555-0123"
+                placeholder="(416) 000-0000"
                 required
                 autoComplete="tel"
               />

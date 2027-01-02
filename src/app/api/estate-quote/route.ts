@@ -18,6 +18,12 @@ import {
   isRequestTooLarge,
   hasFormContentType,
 } from '@/lib/request-security';
+import {
+  assessLeadSubmissionRisk,
+  extractRequestTelemetry,
+  renderTelemetryHtmlBlock,
+  scheduleBlockedAttempt,
+} from '@/lib/security-telemetry';
 
 const MAX_FORM_BYTES = 32 * 1024;
 
@@ -31,6 +37,12 @@ export async function POST(request: Request) {
   let slotAcquired = false;
   try {
     if (!verifySameOrigin(request)) {
+      scheduleBlockedAttempt({
+        request,
+        endpoint: '/api/estate-quote',
+        reason: 'csrf_origin_blocked',
+        statusCode: 403,
+      });
       return NextResponse.json(
         { error: 'Forbidden origin.' },
         { status: 403, headers: NO_STORE_HEADERS },
@@ -38,6 +50,12 @@ export async function POST(request: Request) {
     }
 
     if (isRequestTooLarge(request, MAX_FORM_BYTES)) {
+      scheduleBlockedAttempt({
+        request,
+        endpoint: '/api/estate-quote',
+        reason: 'payload_too_large',
+        statusCode: 413,
+      });
       return NextResponse.json(
         { error: 'Submission is too large. Please shorten your message.' },
         { status: 413, headers: NO_STORE_HEADERS },
@@ -45,6 +63,12 @@ export async function POST(request: Request) {
     }
 
     if (!hasFormContentType(request)) {
+      scheduleBlockedAttempt({
+        request,
+        endpoint: '/api/estate-quote',
+        reason: 'invalid_content_type',
+        statusCode: 415,
+      });
       return NextResponse.json(
         { error: 'Unsupported content type.' },
         { status: 415, headers: NO_STORE_HEADERS },
@@ -56,6 +80,14 @@ export async function POST(request: Request) {
     // Honeypot check: silently succeed without sending email if bot filled hidden field
     const honeypot = formData.get('Website_URL');
     if (typeof honeypot === 'string' && honeypot.trim().length > 0) {
+      scheduleBlockedAttempt({
+        request,
+        endpoint: '/api/estate-quote',
+        reason: 'honeypot_tripped',
+        statusCode: 200,
+        formData,
+        detail: 'Hidden Website_URL field filled',
+      });
       return NextResponse.json(
         { message: 'Estate consultation request received successfully!' },
         { status: 200, headers: NO_STORE_HEADERS },
@@ -65,6 +97,13 @@ export async function POST(request: Request) {
     // Check human token validity (non-consuming) before input validation
     const humanToken = formData.get('Human_Check_Token');
     if (!verifyHumanToken(humanToken)) {
+      scheduleBlockedAttempt({
+        request,
+        endpoint: '/api/estate-quote',
+        reason: 'missing_or_invalid_human_token',
+        statusCode: 400,
+        formData,
+      });
       return NextResponse.json(
         { error: 'Please complete the human verification check before submitting.' },
         { status: 400, headers: NO_STORE_HEADERS },
@@ -74,6 +113,20 @@ export async function POST(request: Request) {
     // Validate fields BEFORE burning single-use token or rate-limit slot
     const validation = validateLeadForm(formData, 'estate');
     if (!validation.ok) {
+      const reason =
+        validation.code === 'blocked_test_domain'
+          ? 'blocked_test_domain'
+          : validation.code === 'sqli_probe'
+            ? 'sqli_probe'
+            : 'validation_rejected';
+      scheduleBlockedAttempt({
+        request,
+        endpoint: '/api/estate-quote',
+        reason,
+        statusCode: 400,
+        formData,
+        detail: validation.error,
+      });
       return NextResponse.json(
         { error: validation.error },
         { status: 400, headers: NO_STORE_HEADERS },
@@ -83,6 +136,13 @@ export async function POST(request: Request) {
     // Atomically reserve 12-hour submission slot (prevents TOCTOU race condition)
     slotAcquired = await acquireSubmissionSlot(request);
     if (!slotAcquired) {
+      scheduleBlockedAttempt({
+        request,
+        endpoint: '/api/estate-quote',
+        reason: 'rate_limited',
+        statusCode: 429,
+        formData,
+      });
       return NextResponse.json(
         { error: RATE_LIMIT_ERROR_MESSAGE },
         { status: 429, headers: NO_STORE_HEADERS },
@@ -93,6 +153,13 @@ export async function POST(request: Request) {
     if (!(await consumeHumanToken(humanToken))) {
       await releaseSubmissionSlot(request);
       slotAcquired = false;
+      scheduleBlockedAttempt({
+        request,
+        endpoint: '/api/estate-quote',
+        reason: 'replayed_human_token',
+        statusCode: 400,
+        formData,
+      });
       return NextResponse.json(
         { error: 'Verification already used or expired. Please slide to verify again.' },
         { status: 400, headers: NO_STORE_HEADERS },
@@ -114,13 +181,19 @@ export async function POST(request: Request) {
     const safeNameSubject = sanitizeHeaderValue(fields.Name || 'a VIP client');
     const safeNameHtml = escapeHtml(fields.Name || 'Client');
     const safeReplyTo = sanitizeHeaderValue(fields.Email);
+    const telemetry = extractRequestTelemetry(request);
+    const risk = assessLeadSubmissionRisk(fields, 'estate');
+    const ownerSubjectPrefix = risk.suspicious ? '[POSSIBLE SPAM] ' : '';
+    const telemetryHtml = renderTelemetryHtmlBlock(telemetry, {
+      riskReasons: risk.reasons,
+    });
 
     const { error } = await resend.emails.send({
       from: 'DCA Moving <hello@dcamoving.ca>',
       to: ['dcamoving@gmail.com'],
       replyTo: safeReplyTo,
-      subject: `[ESTATE LEAD] New Private Consultation Request from ${safeNameSubject}`,
-      html: `<h2>New Estate Lead / Consultation Request</h2><div style="font-family: Arial, sans-serif; line-height: 1.6;">${htmlSummary}</div>`,
+      subject: `${ownerSubjectPrefix}[ESTATE LEAD] New Private Consultation Request from ${safeNameSubject}`,
+      html: `<h2>New Estate Lead / Consultation Request</h2><div style="font-family: Arial, sans-serif; line-height: 1.6;">${htmlSummary}</div>${telemetryHtml}`,
     });
 
     if (error) {
@@ -133,13 +206,14 @@ export async function POST(request: Request) {
       );
     }
 
-    // Send premium confirmation email to the customer (omits free-text context to prevent reflected spam)
-    const { error: customerEmailError } = await resend.emails.send({
-      from: 'DCA Moving <hello@dcamoving.ca>',
-      to: [safeReplyTo],
-      replyTo: 'hello@dcamoving.ca',
-      subject: 'Your Private Consultation Request is Confirmed | DCA Moving',
-      html: `
+    // Send premium confirmation email to the customer (omits free-text context & skipped when flagged as spam)
+    if (!risk.suspicious) {
+      const { error: customerEmailError } = await resend.emails.send({
+        from: 'DCA Moving <hello@dcamoving.ca>',
+        to: [safeReplyTo],
+        replyTo: 'hello@dcamoving.ca',
+        subject: 'Your Private Consultation Request is Confirmed | DCA Moving',
+        html: `
         <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
           <div style="text-align: center; padding: 30px 0; border-bottom: 2px solid #f59e0b;">
             <h2 style="color: #020617; margin-bottom: 0; font-weight: 300; letter-spacing: 1px;">DCA <span style="color: #f59e0b;">Moving</span></h2>
@@ -185,10 +259,11 @@ export async function POST(request: Request) {
           </div>
         </div>
       `,
-    });
+      });
 
-    if (customerEmailError) {
-      console.error('Resend API Error (Customer Email):', customerEmailError);
+      if (customerEmailError) {
+        console.error('Resend API Error (Customer Email):', customerEmailError);
+      }
     }
 
     const response = NextResponse.json(

@@ -14,23 +14,74 @@ export function sanitizeHeaderValue(value: string): string {
 const STRICT_EMAIL_REGEX =
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
+const DISALLOWED_EMAIL_DOMAINS = new Set([
+  'example.com',
+  'example.org',
+  'example.net',
+  'test.com',
+  'localhost',
+  'invalid',
+]);
+
+const DISALLOWED_EMAIL_TLDS = ['.example', '.invalid', '.test', '.localhost'];
+
+const FAKE_PHONE_DIGITS = new Set([
+  '0000000000',
+  '1111111111',
+  '2222222222',
+  '3333333333',
+  '4444444444',
+  '5555555555',
+  '6666666666',
+  '7777777777',
+  '8888888888',
+  '9999999999',
+  '1234567890',
+  '0123456789',
+  '5550001111',
+]);
+
+const SQLI_PROBE_REGEX =
+  /(?:'\s*or\s+sleep\s*\(|union\s+(?:all\s+)?select\b|;\s*drop\s+table\b|--\s*-|\bwaitfor\s+delay\b|\bbenchmark\s*\()/i;
+
 export function isValidEmail(value: string): boolean {
   if (!value || value.length > 254) return false;
   if (value.includes('..')) return false;
   return STRICT_EMAIL_REGEX.test(value);
 }
 
+export function isDisallowedEmailDomain(email: string): boolean {
+  const atIdx = email.lastIndexOf('@');
+  if (atIdx < 0) return false;
+  const domain = email.slice(atIdx + 1).toLowerCase().trim();
+  if (DISALLOWED_EMAIL_DOMAINS.has(domain)) return true;
+  return DISALLOWED_EMAIL_TLDS.some((tld) => domain.endsWith(tld));
+}
+
+export function isValidPhone(value: string): boolean {
+  const digits = value.replace(/\D/g, '');
+  if (digits.length < 10 || digits.length > 15) return false;
+  const national10 = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits;
+  if (FAKE_PHONE_DIGITS.has(national10)) return false;
+  if (/^(\d)\1{9,}$/.test(national10)) return false;
+  return true;
+}
+
+export function hasSqlInjectionPattern(value: string): boolean {
+  return SQLI_PROBE_REGEX.test(value);
+}
+
 interface FieldRule {
   label: string;
   required?: boolean;
   maxLength: number;
-  type?: 'email';
+  type?: 'email' | 'phone';
   excludeFromCustomerReceipt?: boolean;
 }
 
 const QUOTE_FIELD_RULES: Record<string, FieldRule> = {
   Name: { label: 'Name', required: true, maxLength: 120 },
-  Phone: { label: 'Phone', required: true, maxLength: 40 },
+  Phone: { label: 'Phone', required: true, maxLength: 40, type: 'phone' },
   Email: { label: 'Email', required: true, maxLength: 254, type: 'email' },
   Move_Date: { label: 'Move Date', maxLength: 40 },
   Move_From: { label: 'Moving From', maxLength: 200 },
@@ -42,7 +93,7 @@ const QUOTE_FIELD_RULES: Record<string, FieldRule> = {
 
 const ESTATE_FIELD_RULES: Record<string, FieldRule> = {
   Name: { label: 'Name or Representative', required: true, maxLength: 120 },
-  Phone: { label: 'Contact Number', required: true, maxLength: 40 },
+  Phone: { label: 'Contact Number', required: true, maxLength: 40, type: 'phone' },
   Email: { label: 'Email Address', required: true, maxLength: 254, type: 'email' },
   Nature_of_Relocation: { label: 'Nature of Relocation', maxLength: 120 },
   Origin: { label: 'Origin Location', required: true, maxLength: 200 },
@@ -65,6 +116,7 @@ export interface ValidatedFormResult {
 export interface ValidationErrorResult {
   ok: false;
   error: string;
+  code?: 'blocked_test_domain' | 'sqli_probe' | 'invalid_input';
 }
 
 function renderSummary(
@@ -104,8 +156,33 @@ export function validateLeadForm(
       };
     }
 
-    if (str && rule.type === 'email' && !isValidEmail(str)) {
-      return { ok: false, error: 'Please provide a valid email address.' };
+    if (str && hasSqlInjectionPattern(str)) {
+      return {
+        ok: false,
+        error: `Please provide a valid ${rule.label.toLowerCase()}.`,
+        code: 'sqli_probe',
+      };
+    }
+
+    if (str && rule.type === 'email') {
+      if (!isValidEmail(str)) {
+        return { ok: false, error: 'Please provide a valid email address.', code: 'invalid_input' };
+      }
+      if (isDisallowedEmailDomain(str)) {
+        return {
+          ok: false,
+          error: 'Please provide a valid personal or business email address.',
+          code: 'blocked_test_domain',
+        };
+      }
+    }
+
+    if (str && rule.type === 'phone' && !isValidPhone(str)) {
+      return {
+        ok: false,
+        error: 'Please provide a valid 10-digit phone number.',
+        code: 'invalid_input',
+      };
     }
 
     if (str) {

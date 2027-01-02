@@ -92,8 +92,9 @@ export default function Areas() {
             const areaSlug = getServiceAreaSlugByName(chip);
             if (areaSlug) {
               return (
-                <Link key={idx} href={`/movers/${areaSlug}`} className="area-chip">
+                <Link key={idx} href={`/movers/${areaSlug}`} className="area-chip area-chip--page">
                   {chip}
+                  <span className="area-chip__arrow" aria-hidden="true">→</span>
                 </Link>
               );
             }

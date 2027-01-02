@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <main id="main" className="container container--narrow" style={{ paddingTop: '120px', paddingBottom: '120px' }}>
+    <main id="main" className="container container--narrow" style={{ paddingTop: '48px', paddingBottom: '72px' }}>
       <div style={{ maxWidth: '800px', margin: '0 auto' }}>
         <h1 className="section-title">Privacy Policy</h1>
         <p style={{ marginBottom: '32px', color: 'var(--gray-500)' }}>
-          Last updated: January 1, 2027
+          Last updated: January 2, 2027
         </p>
 
         <section style={{ marginBottom: '32px' }}>
@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
           <ul style={{ listStyleType: 'disc', paddingLeft: '24px', marginBottom: '16px' }}>
             <li style={{ marginBottom: '8px' }}><strong>Contact &amp; Identity Details:</strong> Name, phone number, email address, and preferred contact method that you voluntarily submit in our estimate or consultation forms.</li>
             <li style={{ marginBottom: '8px' }}><strong>Move Details:</strong> Origin and destination addresses, target move date, property size, and any notes you share to help us quote your move accurately.</li>
-            <li style={{ marginBottom: '8px' }}><strong>Security &amp; Usage Information:</strong> Technical information such as anonymized analytics metrics and a hashed IP address used temporarily for spam prevention and rate limiting.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Security &amp; Usage Information:</strong> Technical request metadata — including your IP address, approximate city/region/country, network ASN, browser headers, and anonymized analytics metrics — used strictly for anti-spam protection, rate limiting, and security incident logging.</li>
           </ul>
         </section>
 

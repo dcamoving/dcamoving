@@ -145,7 +145,7 @@ export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
           <h2 id={`${idPrefix}-quote-heading`} className="section-title" style={{ color: '#fff' }}>
             Lock in an Exact Guaranteed Hourly Rate
           </h2>
-          <div className="quote-progress" style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginBottom: '30px', color: '#fff' }}>
+          <div className="quote-progress">
             {[
               { num: 1, label: '1. Details' },
               { num: 2, label: '2. Size' },
@@ -267,7 +267,7 @@ export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
           {step === 2 && !showHumanCheck && (
             <div className="form-step form-step--single slide-in quote__field--full">
               <label className="quote__label" style={{ marginBottom: '16px', display: 'block', textAlign: 'center' }}>Select Property Size</label>
-              <div className="size-selector-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '16px' }}>
+              <div className="size-selector-grid">
                 {['Studio', '1 Bedroom', '2 Bedrooms', '3+ Bedrooms', 'Office'].map((size) => (
                   <button
                     key={size}
@@ -310,7 +310,7 @@ export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
               </div>
               <div className="quote__field">
                 <label className="quote__label" htmlFor={`${idPrefix}-phone`}>Phone Number</label>
-                <input className="quote__input" type="tel" id={`${idPrefix}-phone`} name="Phone" value={formData.Phone} onChange={handleInputChange} required />
+                <input className="quote__input" type="tel" id={`${idPrefix}-phone`} name="Phone" placeholder="(416) 000-0000" autoComplete="tel" value={formData.Phone} onChange={handleInputChange} required />
               </div>
               <div className="quote__field quote__field--full">
                 <label className="quote__label" htmlFor={`${idPrefix}-email`}>Email Address</label>
@@ -332,9 +332,9 @@ export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
             </div>
           )}
 
-          <div className="quote__submit form-nav" style={{ display: 'flex', justifyContent: 'center', gap: '16px', marginTop: '24px' }}>
+          <div className="quote__submit form-nav">
             {(step > 1 || showHumanCheck) && (
-              <button type="button" className="btn btn--outline" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }} onClick={prevStep}>
+              <button type="button" className="btn btn--outline form-nav__back" onClick={prevStep}>
                 Back
               </button>
             )}
