@@ -26,23 +26,33 @@ async function main() {
   // 2. Primary routes return 200
   const localAreaRoutes = [
     '/movers/toronto',
+    '/movers/rosedale',
+    '/movers/yorkville',
     '/movers/forest-hill',
     '/movers/bridle-path',
     '/movers/lawrence-park',
+    '/movers/hoggs-hollow',
     '/movers/leaside',
+    '/movers/high-park',
+    '/movers/etobicoke',
     '/movers/north-york',
     '/movers/vaughan',
+    '/movers/thornhill',
     '/movers/richmond-hill',
+    '/movers/markham',
+    '/movers/king-city',
+    '/movers/aurora',
     '/movers/oakville',
+    '/movers/burlington',
     '/movers/mississauga',
   ];
-  for (const path of ['/', '/white-glove', '/contact', '/privacy', '/robots.txt', '/sitemap.xml', ...localAreaRoutes]) {
+  for (const path of ['/', '/white-glove', '/trade', '/contact', '/privacy', '/robots.txt', '/sitemap.xml', ...localAreaRoutes]) {
     const r = await fetch(`${BASE_URL}${path}`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(8000) });
     assert(r.status === 200, `GET ${path} returns 200 (got ${r.status})`);
   }
 
   // 2b. Branded Open Graph PNG images return 200 image/png
-  for (const ogPath of ['/opengraph-image', '/white-glove/opengraph-image']) {
+  for (const ogPath of ['/opengraph-image', '/white-glove/opengraph-image', '/trade/opengraph-image']) {
     const r = await fetch(`${BASE_URL}${ogPath}`, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(10000) });
     const ct = r.headers.get('content-type') || '';
     const buf = await r.arrayBuffer();
@@ -105,10 +115,10 @@ async function main() {
 
   const sitemapXml = await (await fetch(`${BASE_URL}/sitemap.xml`, { signal: AbortSignal.timeout(8000) })).text();
   assert(
-    ['https://dcamoving.ca', '/white-glove', '/contact', '/privacy', '/movers/toronto', '/movers/bridle-path', '/movers/vaughan'].every((s) =>
+    ['https://dcamoving.ca', '/white-glove', '/trade', '/contact', '/privacy', '/movers/toronto', '/movers/rosedale', '/movers/bridle-path', '/movers/vaughan'].every((s) =>
       sitemapXml.includes(s),
     ),
-    'sitemap.xml lists all public and local GTA routes',
+    'sitemap.xml lists all public, trade, and local GTA routes',
   );
 
   // 6. API security assertions
@@ -126,6 +136,13 @@ async function main() {
     signal: AbortSignal.timeout(8000),
   });
   assert(quoteRes.status === 400 || quoteRes.status === 403, `Unverified POST /api/quote rejected (got ${quoteRes.status})`);
+
+  const tradeRes = await fetch(`${BASE_URL}/api/trade-inquiry`, {
+    method: 'POST',
+    body: new FormData(),
+    signal: AbortSignal.timeout(8000),
+  });
+  assert(tradeRes.status === 400 || tradeRes.status === 403, `Unverified POST /api/trade-inquiry rejected (got ${tradeRes.status})`);
 
   if (failures.length > 0) {
     console.error(`\n${failures.length} production verification check(s) failed.`);

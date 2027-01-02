@@ -9,10 +9,18 @@ test.describe('Navigation and Mobile Menu', () => {
     await expect(nav).toBeVisible();
 
     // Verify all desktop links are present
-    const links = ['Services', 'Areas', 'Reviews', 'About', 'White-Glove & Estates', 'Contact'];
+    const links = ['Services', 'Areas', 'Reviews', 'About', 'White-Glove', 'Trade & Designers', 'Contact'];
     for (const linkText of links) {
       await expect(nav.locator(`text=${linkText}`)).toBeVisible();
     }
+
+    // Verify sticky top header stays pinned at top of viewport while scrolling
+    await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' as ScrollBehavior }));
+    await page.waitForTimeout(100);
+    const headerBox = await page.locator('.header').boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(Math.round(headerBox!.y)).toBe(0);
+    await expect(page.locator('.header')).toHaveClass(/header--scrolled/);
   });
 
   test('mobile hamburger menu should open and close correctly', async ({ page }) => {

@@ -51,6 +51,18 @@ export function trackEstateSubmitted(relocationType?: string) {
   emitEvent('estate_consultation_submitted', params);
 }
 
+export function trackTradeSubmitted(tradeType?: string, serviceNeeded?: string) {
+  const params: Record<string, string> = {
+    form_location: 'trade',
+    lead_type: 'trade_partner_inquiry',
+  };
+  if (tradeType) params.trade_type = tradeType;
+  if (serviceNeeded) params.service_needed = serviceNeeded;
+
+  emitEvent('generate_lead', params);
+  emitEvent('trade_inquiry_submitted', params);
+}
+
 export function trackFormError(formLocation: string, statusCode: number) {
   emitEvent('quote_form_error', {
     form_location: formLocation,

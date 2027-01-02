@@ -9,18 +9,18 @@ export default function Footer() {
           <div className="footer__brand">
             <HashLink href="/" className="header__logo" aria-label="DCA Moving home">
               <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
-                <rect width="36" height="36" rx="8" fill="#FF7A1A" />
+                <rect width="36" height="36" rx="8" fill="#D4942A" />
                 <path
                   d="M9 10h7c5.5 0 10 3.6 10 8s-4.5 8-10 8H9V10z"
                   fill="none"
-                  stroke="#fff"
+                  stroke="#071A33"
                   strokeWidth="2.5"
                   strokeLinejoin="round"
                 />
                 <path
                   d="M13 14h3c3 0 5.5 1.6 5.5 4s-2.5 4-5.5 4h-3"
                   fill="none"
-                  stroke="#fff"
+                  stroke="#071A33"
                   strokeWidth="2"
                   strokeLinejoin="round"
                 />
@@ -38,6 +38,8 @@ export default function Footer() {
             <div className="footer__links">
               <HashLink href="/#services">Services</HashLink>
               <HashLink href="/#areas">Service Areas</HashLink>
+              <Link href="/white-glove">White-Glove &amp; Estates</Link>
+              <Link href="/trade">Trade &amp; Designers</Link>
               <HashLink href="/#reviews">Reviews</HashLink>
               <HashLink href="/#about">About Denis</HashLink>
               <HashLink href="/#faq">FAQ</HashLink>

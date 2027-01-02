@@ -149,12 +149,17 @@ export function extractSafePayloadSnippet(formData?: FormData): Record<string, s
   if (!formData) return {};
   const keys = [
     'Name',
+    'Company',
     'Email',
     'Phone',
+    'Trade_Type',
+    'Service_Needed',
     'Move_From',
     'Move_To',
     'Origin',
     'Destination',
+    'Pickup_Location',
+    'Delivery_Location',
     'Website_URL',
     'Notes',
     'Additional_Context',
@@ -187,7 +192,7 @@ function normalizeAddressForCompare(value?: string): string {
 
 export function assessLeadSubmissionRisk(
   fields: Record<string, string>,
-  kind: 'quote' | 'estate',
+  kind: 'quote' | 'estate' | 'trade',
 ): LeadRiskAssessment {
   const reasons: string[] = [];
   const freeText = `${fields.Notes || ''} ${fields.Additional_Context || ''}`.trim();
@@ -200,8 +205,18 @@ export function assessLeadSubmissionRisk(
     }
   }
 
-  const fromAddr = kind === 'estate' ? fields.Origin : fields.Move_From;
-  const toAddr = kind === 'estate' ? fields.Destination : fields.Move_To;
+  const fromAddr =
+    kind === 'estate'
+      ? fields.Origin
+      : kind === 'trade'
+        ? fields.Pickup_Location
+        : fields.Move_From;
+  const toAddr =
+    kind === 'estate'
+      ? fields.Destination
+      : kind === 'trade'
+        ? fields.Delivery_Location
+        : fields.Move_To;
   const normFrom = normalizeAddressForCompare(fromAddr);
   const normTo = normalizeAddressForCompare(toAddr);
   if (normFrom.length >= 8 && normFrom === normTo) {
@@ -209,7 +224,8 @@ export function assessLeadSubmissionRisk(
   }
 
   const hasUrlInNotes = /https?:\/\/|www\./i.test(freeText);
-  const missingMoveDetails = !fromAddr && !toAddr && !fields.Move_Date && !fields.Target_Date;
+  const missingMoveDetails =
+    !fromAddr && !toAddr && !fields.Move_Date && !fields.Target_Date && !fields.Preferred_Date;
   if (hasUrlInNotes && missingMoveDetails) {
     reasons.push('URL in notes with no move details');
   }
@@ -345,7 +361,7 @@ async function shouldSendSecurityAlertEmail(ip: string, reason: BlockReason): Pr
 
 export interface BlockedAttemptInput {
   request: Request;
-  endpoint: '/api/quote' | '/api/estate-quote' | '/api/human-check';
+  endpoint: '/api/quote' | '/api/estate-quote' | '/api/trade-inquiry' | '/api/human-check';
   reason: BlockReason;
   statusCode: number;
   formData?: FormData;

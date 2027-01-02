@@ -345,4 +345,33 @@ describe('security telemetry and B2B spam risk classification', () => {
     expect(realLead.suspicious).toBe(false);
     expect(realLead.reasons).toHaveLength(0);
   });
+
+  it('validates trade partner inquiries and strips free-text notes from trade receipts', () => {
+    const fd = new FormData();
+    fd.append('Name', 'Elena Vance');
+    fd.append('Company', 'Vance Interiors');
+    fd.append('Email', 'elena@vanceinteriors.ca');
+    fd.append('Phone', '(416) 555-0199');
+    fd.append('Trade_Type', 'Interior Designer / Studio');
+    fd.append('Service_Needed', 'White-Glove Delivery & Placement');
+    fd.append('Pickup_Location', 'Castlefield Design District');
+    fd.append('Delivery_Location', 'Rosedale, Toronto');
+    fd.append('Notes', 'Marble console + 2 armchairs <script>alert(1)</script>');
+
+    const ok = validateLeadForm(fd, 'trade');
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      expect(ok.htmlSummary).toContain('Vance Interiors');
+      expect(ok.htmlSummary).not.toContain('<script>');
+      expect(ok.customerHtmlSummary).not.toContain('Marble console');
+    }
+
+    const missingCompany = new FormData();
+    missingCompany.append('Name', 'Elena');
+    missingCompany.append('Email', 'elena@vanceinteriors.ca');
+    missingCompany.append('Phone', '(416) 555-0199');
+    missingCompany.append('Trade_Type', 'Interior Designer / Studio');
+    missingCompany.append('Service_Needed', 'Install Day Support');
+    expect(validateLeadForm(missingCompany, 'trade').ok).toBe(false);
+  });
 });

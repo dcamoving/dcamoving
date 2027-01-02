@@ -63,9 +63,13 @@ export default function RootLayout({
 }>) {
   const areaServed = [
     'Toronto',
+    'Rosedale',
+    'Yorkville',
     'Forest Hill',
     'Lawrence Park',
     'Bridle Path',
+    "Hogg's Hollow",
+    'High Park',
     'North York',
     'Etobicoke',
     'Scarborough',
@@ -75,6 +79,7 @@ export default function RootLayout({
     'Thornhill',
     'Richmond Hill',
     'Markham',
+    'King City',
     'Stouffville',
     'Aurora',
     'Newmarket',
@@ -203,6 +208,19 @@ export default function RootLayout({
             serviceType: 'Commercial Moving',
             description:
               'Low-downtime office and corporate relocations including executive suites, workstations, and equipment.',
+            areaServed: 'Toronto & Greater Toronto Area',
+            provider: { '@id': 'https://dcamoving.ca/#organization' },
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Trade Partner White-Glove Delivery & Showroom Logistics',
+            serviceType: 'Designer & Showroom Delivery',
+            url: 'https://dcamoving.ca/trade',
+            description:
+              'Blanket-wrapped delivery, room-of-choice placement, multi-stop showroom pickups, install-day support, and staging transfers for GTA interior designers, showrooms, realtors, and stagers.',
             areaServed: 'Toronto & Greater Toronto Area',
             provider: { '@id': 'https://dcamoving.ca/#organization' },
           },

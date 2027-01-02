@@ -76,8 +76,8 @@ export default function PrivacyPolicy() {
           <p style={{ marginBottom: '16px' }}>
             If you have any questions about this privacy policy or wish to make a privacy request, please contact us:
           </p>
-          <p style={{ marginBottom: '8px' }}><strong>Email:</strong> <a href="mailto:hello@dcamoving.ca" style={{ color: 'var(--orange)', textDecoration: 'underline' }}>hello@dcamoving.ca</a></p>
-          <p style={{ marginBottom: '8px' }}><strong>Phone:</strong> <a href="tel:+14168327474" style={{ color: 'var(--orange)', textDecoration: 'underline' }}>(416) 832-7474</a></p>
+          <p style={{ marginBottom: '8px' }}><strong>Email:</strong> <a href="mailto:hello@dcamoving.ca" style={{ color: 'var(--orange-text)', textDecoration: 'underline' }}>hello@dcamoving.ca</a></p>
+          <p style={{ marginBottom: '8px' }}><strong>Phone:</strong> <a href="tel:+14168327474" style={{ color: 'var(--orange-text)', textDecoration: 'underline' }}>(416) 832-7474</a></p>
           <p style={{ marginBottom: '8px' }}><strong>Address:</strong> 53 Sherwood Park Dr, Concord, ON L4K 4X7</p>
         </section>
 

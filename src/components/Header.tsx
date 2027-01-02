@@ -54,18 +54,18 @@ export default function Header() {
         <div className="container header__inner">
           <HashLink href="/" className="header__logo" aria-label="DCA Moving home" onClick={closeMenu}>
             <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-              <rect width="36" height="36" rx="8" fill="#FF7A1A" />
+              <rect width="36" height="36" rx="8" fill="#D4942A" />
               <path
                 d="M9 10h7c5.5 0 10 3.6 10 8s-4.5 8-10 8H9V10z"
                 fill="none"
-                stroke="#fff"
+                stroke="#071A33"
                 strokeWidth="2.5"
                 strokeLinejoin="round"
               />
               <path
                 d="M13 14h3c3 0 5.5 1.6 5.5 4s-2.5 4-5.5 4h-3"
                 fill="none"
-                stroke="#fff"
+                stroke="#071A33"
                 strokeWidth="2"
                 strokeLinejoin="round"
               />
@@ -78,7 +78,8 @@ export default function Header() {
             <HashLink href="/#areas">Areas</HashLink>
             <HashLink href="/#reviews">Reviews</HashLink>
             <HashLink href="/#about">About</HashLink>
-            <Link href="/white-glove" className="white-glove-link" style={{ color: '#d4af37', fontWeight: 600 }}>White-Glove & Estates</Link>
+            <Link href="/white-glove" className="white-glove-link" style={{ color: '#d4af37', fontWeight: 600 }}>White-Glove</Link>
+            <Link href="/trade" style={{ color: '#f59e0b', fontWeight: 600 }}>Trade &amp; Designers</Link>
             <HashLink href="/#contact">Contact</HashLink>
           </nav>
 
@@ -141,7 +142,10 @@ export default function Header() {
           FAQ
         </HashLink>
         <Link href="/white-glove" onClick={closeMenu} style={{ color: '#d4af37', fontWeight: 600 }}>
-          White-Glove & Estates
+          White-Glove &amp; Estates
+        </Link>
+        <Link href="/trade" onClick={closeMenu} style={{ color: '#f59e0b', fontWeight: 600 }}>
+          Trade &amp; Designers
         </Link>
         <HashLink href="/#contact" onClick={closeMenu}>
           Get an Estimate

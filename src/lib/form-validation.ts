@@ -106,6 +106,24 @@ const ESTATE_FIELD_RULES: Record<string, FieldRule> = {
   },
 };
 
+const TRADE_FIELD_RULES: Record<string, FieldRule> = {
+  Name: { label: 'Full Name', required: true, maxLength: 120 },
+  Company: { label: 'Company / Studio', required: true, maxLength: 160 },
+  Phone: { label: 'Phone Number', required: true, maxLength: 40, type: 'phone' },
+  Email: { label: 'Email Address', required: true, maxLength: 254, type: 'email' },
+  Trade_Type: { label: 'Trade Category', required: true, maxLength: 80 },
+  Service_Needed: { label: 'Service Needed', required: true, maxLength: 120 },
+  Pickup_Location: { label: 'Pickup Area or Address', maxLength: 200 },
+  Delivery_Location: { label: 'Delivery Area or Address', maxLength: 200 },
+  Preferred_Date: { label: 'Preferred Date or Window', maxLength: 100 },
+  COI_Required: { label: 'COI Required', maxLength: 40 },
+  Notes: {
+    label: 'Items, Access Notes & Extra Stops',
+    maxLength: 2000,
+    excludeFromCustomerReceipt: true,
+  },
+};
+
 export interface ValidatedFormResult {
   ok: true;
   fields: Record<string, string>;
@@ -136,9 +154,14 @@ function renderSummary(
 
 export function validateLeadForm(
   formData: FormData,
-  kind: 'quote' | 'estate',
+  kind: 'quote' | 'estate' | 'trade',
 ): ValidatedFormResult | ValidationErrorResult {
-  const rules = kind === 'estate' ? ESTATE_FIELD_RULES : QUOTE_FIELD_RULES;
+  const rules =
+    kind === 'estate'
+      ? ESTATE_FIELD_RULES
+      : kind === 'trade'
+        ? TRADE_FIELD_RULES
+        : QUOTE_FIELD_RULES;
   const fields: Record<string, string> = {};
 
   for (const [key, rule] of Object.entries(rules)) {

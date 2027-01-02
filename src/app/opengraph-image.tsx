@@ -46,7 +46,7 @@ export default function OpenGraphImage() {
                 width: '56px',
                 height: '56px',
                 borderRadius: '14px',
-                background: '#FF7A1A',
+                background: '#D4942A',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -59,7 +59,7 @@ export default function OpenGraphImage() {
             </div>
             <div style={{ display: 'flex', fontSize: '36px', fontWeight: 800, letterSpacing: '-0.02em' }}>
               <span>DCA&nbsp;</span>
-              <span style={{ color: '#FF7A1A' }}>Moving</span>
+              <span style={{ color: '#D4942A' }}>Moving</span>
             </div>
           </div>
 
@@ -100,7 +100,7 @@ export default function OpenGraphImage() {
             }}
           >
             <span>Toronto&apos;s Top-Rated Movers.</span>
-            <span style={{ color: '#FF7A1A' }}>Zero Damage. Zero Drama.</span>
+            <span style={{ color: '#D4942A' }}>Zero Damage. Zero Drama.</span>
           </div>
           <div
             style={{
@@ -121,7 +121,7 @@ export default function OpenGraphImage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderTop: '2px solid rgba(255, 122, 26, 0.45)',
+            borderTop: '2px solid rgba(212, 148, 42, 0.5)',
             paddingTop: '24px',
             fontSize: '24px',
             fontWeight: 600,
@@ -130,10 +130,10 @@ export default function OpenGraphImage() {
         >
           <div style={{ display: 'flex', gap: '28px' }}>
             <span>Fully Insured</span>
-            <span style={{ color: '#FF7A1A' }}>•</span>
+            <span style={{ color: '#D4942A' }}>•</span>
             <span>Serving the GTA Since 2017</span>
           </div>
-          <div style={{ display: 'flex', gap: '24px', color: '#FF7A1A', fontWeight: 800 }}>
+          <div style={{ display: 'flex', gap: '24px', color: '#D4942A', fontWeight: 800 }}>
             <span>(416) 832-7474</span>
             <span style={{ color: '#FFFFFF' }}>dcamoving.ca</span>
           </div>
