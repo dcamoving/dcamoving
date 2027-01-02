@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./Vercel token.txt)",
+      "Read(./.vercel/**)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./Vercel token.txt)",
+      "Edit(./.vercel/**)",
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset*)",
+      "Bash(vercel*)",
+      "Bash(npx vercel*)",
+      "Bash(npx.cmd vercel*)"
+    ]
+  }
+}

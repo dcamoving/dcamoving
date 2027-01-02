@@ -1,5 +1,6 @@
 .git
 .agents
+.claude
 .env*
 Vercel token.txt
 node_modules
