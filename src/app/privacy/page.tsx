@@ -3,7 +3,10 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | DCA Moving',
-  description: 'Privacy Policy for DCA Moving.',
+  description: 'Privacy Policy for DCA Moving, including how we handle quote requests, cookies, analytics, and your rights under Canadian privacy law (PIPEDA).',
+  alternates: {
+    canonical: '/privacy',
+  },
 };
 
 export default function PrivacyPolicy() {
@@ -12,53 +15,67 @@ export default function PrivacyPolicy() {
       <div style={{ maxWidth: '800px', margin: '0 auto' }}>
         <h1 className="section-title">Privacy Policy</h1>
         <p style={{ marginBottom: '32px', color: 'var(--gray-500)' }}>
-          Last updated: {new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })}
+          Last updated: January 1, 2027
         </p>
 
         <section style={{ marginBottom: '32px' }}>
           <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>1. Introduction</h2>
           <p style={{ marginBottom: '16px' }}>
-            Welcome to DCA Moving. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you as to how we look after your personal data when you visit our website (regardless of where you visit it from) and tell you about your privacy rights and how the law protects you.
+            Welcome to DCA Moving. We respect your privacy and are committed to protecting your personal information in accordance with Canada&apos;s Personal Information Protection and Electronic Documents Act (PIPEDA). This policy explains what information we collect when you visit dcamoving.ca or request a moving estimate, how we use it, and your rights regarding that information.
           </p>
         </section>
 
         <section style={{ marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>2. The Data We Collect About You</h2>
+          <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>2. Information We Collect</h2>
           <p style={{ marginBottom: '16px' }}>
-            Personal data, or personal information, means any information about an individual from which that person can be identified. We may collect, use, store and transfer different kinds of personal data about you which we have grouped together as follows:
+            We collect only the information needed to prepare your estimate, coordinate your move, and protect our forms against automated spam:
           </p>
           <ul style={{ listStyleType: 'disc', paddingLeft: '24px', marginBottom: '16px' }}>
-            <li style={{ marginBottom: '8px' }}><strong>Identity Data</strong> includes first name, last name, username or similar identifier.</li>
-            <li style={{ marginBottom: '8px' }}><strong>Contact Data</strong> includes billing address, delivery address, email address and telephone numbers.</li>
-            <li style={{ marginBottom: '8px' }}><strong>Usage Data</strong> includes information about how you use our website, products and services.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Contact &amp; Identity Details:</strong> Name, phone number, email address, and preferred contact method that you voluntarily submit in our estimate or consultation forms.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Move Details:</strong> Origin and destination addresses, target move date, property size, and any notes you share to help us quote your move accurately.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Security &amp; Usage Information:</strong> Technical information such as anonymized analytics metrics and a hashed IP address used temporarily for spam prevention and rate limiting.</li>
           </ul>
         </section>
 
         <section style={{ marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>3. How We Use Your Personal Data</h2>
+          <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>3. How We Use Your Personal Information</h2>
+          <ul style={{ listStyleType: 'disc', paddingLeft: '24px', marginBottom: '16px' }}>
+            <li style={{ marginBottom: '8px' }}>To respond to your inquiry, provide a moving estimate, and coordinate moving or packing services you request.</li>
+            <li style={{ marginBottom: '8px' }}>To send a confirmation email summarizing the details you submitted.</li>
+            <li style={{ marginBottom: '8px' }}>To prevent spam, fraud, and abusive automated submissions on our forms.</li>
+            <li style={{ marginBottom: '8px' }}>To understand general website traffic and improve our site experience.</li>
+          </ul>
           <p style={{ marginBottom: '16px' }}>
-            We will only use your personal data when the law allows us to. Most commonly, we will use your personal data in the following circumstances:
+            We never sell, rent, or trade your personal information to third parties.
+          </p>
+        </section>
+
+        <section style={{ marginBottom: '32px' }}>
+          <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>4. Cookies, Analytics &amp; Third-Party Services</h2>
+          <p style={{ marginBottom: '16px' }}>
+            Our website uses a limited set of trusted service providers and cookies:
           </p>
           <ul style={{ listStyleType: 'disc', paddingLeft: '24px', marginBottom: '16px' }}>
-            <li style={{ marginBottom: '8px' }}>Where we need to perform the contract we are about to enter into or have entered into with you (e.g., to provide moving services or provide a quote).</li>
-            <li style={{ marginBottom: '8px' }}>Where it is necessary for our legitimate interests (or those of a third party) and your interests and fundamental rights do not override those interests.</li>
-            <li style={{ marginBottom: '8px' }}>Where we need to comply with a legal or regulatory obligation.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Essential Security Cookie (<code>dca_req_cd</code>):</strong> When you submit an estimate request, we set a signed, HttpOnly cookie lasting 12 hours solely to prevent duplicate or automated spam submissions.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Google Analytics:</strong> We use Google Analytics to measure aggregated page visits and site performance. You may opt out via your browser settings or Google&apos;s opt-out tools.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Email Delivery (Resend):</strong> Form submissions are transmitted securely via Resend to deliver your inquiry to Denis and send you a confirmation receipt.</li>
+            <li style={{ marginBottom: '8px' }}><strong>Google Maps:</strong> Our Service Areas section embeds a Google Map showing our Concord, ON office location.</li>
           </ul>
         </section>
 
         <section style={{ marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>4. Data Security</h2>
+          <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>5. Data Security &amp; Your Privacy Rights</h2>
           <p style={{ marginBottom: '16px' }}>
-            We have put in place appropriate security measures to prevent your personal data from being accidentally lost, used or accessed in an unauthorised way, altered or disclosed. In addition, we limit access to your personal data to those employees, agents, contractors and other third parties who have a business need to know.
+            We use HTTPS encryption, server-side input validation, and strict access controls to protect your personal information. Under Canadian privacy law (PIPEDA), you may request access to, correction of, or deletion of any personal information we hold about you at any time by contacting us below.
           </p>
         </section>
 
         <section style={{ marginBottom: '32px' }}>
-          <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>5. Contact Us</h2>
+          <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '16px', color: 'var(--navy)' }}>6. Contact Us</h2>
           <p style={{ marginBottom: '16px' }}>
-            If you have any questions about this privacy policy or our privacy practices, please contact us at:
+            If you have any questions about this privacy policy or wish to make a privacy request, please contact us:
           </p>
-          <p style={{ marginBottom: '8px' }}><strong>Email:</strong> <a href="mailto:info@dcamoving.com" style={{ color: 'var(--orange)', textDecoration: 'underline' }}>info@dcamoving.com</a></p>
+          <p style={{ marginBottom: '8px' }}><strong>Email:</strong> <a href="mailto:hello@dcamoving.ca" style={{ color: 'var(--orange)', textDecoration: 'underline' }}>hello@dcamoving.ca</a></p>
           <p style={{ marginBottom: '8px' }}><strong>Phone:</strong> <a href="tel:+14168327474" style={{ color: 'var(--orange)', textDecoration: 'underline' }}>(416) 832-7474</a></p>
           <p style={{ marginBottom: '8px' }}><strong>Address:</strong> 53 Sherwood Park Dr, Concord, ON L4K 4X7</p>
         </section>

@@ -1,15 +1,20 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import Home from './page';
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+}));
 
 describe('Home Page', () => {
-  it('renders a heading', () => {
-    // Basic test to verify setup is working
-    render(
-      <main>
-        <h1>Welcome to Next.js</h1>
-      </main>,
-    );
-    const heading = screen.getByRole('heading', { name: /welcome to next.js/i });
-    expect(heading).toBeTruthy();
+  it('renders core DCA Moving sections and headline', () => {
+    render(<Home />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Toronto's Top-Rated Movers/i }),
+    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Logistics for Every Tier/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /What Our Clients Say/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Common Questions/i })).toBeTruthy();
   });
 });

@@ -71,7 +71,7 @@ export default function Footer() {
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                   <polyline points="22,6 12,13 2,6" />
                 </svg>
-                <a href="mailto:info@dcamoving.com">info@dcamoving.com</a>
+                <a href="mailto:hello@dcamoving.ca">hello@dcamoving.ca</a>
               </p>
               <p>
                 <svg
@@ -133,6 +133,7 @@ export default function Footer() {
                   key={i}
                   className="star-icon"
                   viewBox="0 0 20 20"
+                  aria-hidden="true"
                   style={{ width: '13px', height: '13px' }}
                 >
                   <path d="M10 1l2.39 4.84L17.3 6.7l-3.65 3.56.86 5.02L10 13l-4.51 2.37.86-5.02L2.7 6.8l4.91-.86L10 1z" />

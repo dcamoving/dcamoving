@@ -1,8 +1,12 @@
+import type { Metadata } from 'next';
 import QuoteForm from '@/components/QuoteForm';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Contact Us | DCA Moving',
   description: 'Get in touch with DCA Moving for your free estimate.',
+  alternates: {
+    canonical: '/contact',
+  },
 };
 
 export default function ContactPage() {

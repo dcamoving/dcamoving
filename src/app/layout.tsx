@@ -8,17 +8,21 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 
 const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-body',
+  variable: '--font-inter',
   display: 'swap',
 });
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  variable: '--font-display',
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://dcamoving.ca'),
+  alternates: {
+    canonical: '/',
+  },
   title: "DCA Moving — Toronto's Top-Rated Movers | 5.0 ★ Google Reviews",
   description:
     "DCA Moving is Toronto's top-rated owner-operated moving company. 5.0 stars on Google with 200+ reviews. Free in-home estimates and moving quotes. Zero-damage guarantee. Call (416) 832-7474.",
@@ -27,7 +31,7 @@ export const metadata: Metadata = {
     title: "DCA Moving — Toronto's Top-Rated Movers",
     description:
       'Owner-operated. 5.0★ on Google. 200+ reviews. Zero-damage guarantee. Free in-home estimates and moving quotes by Denis himself. Serving Toronto & the GTA.',
-    url: 'https://dcamoving.com',
+    url: 'https://dcamoving.ca',
     siteName: 'DCA Moving',
     images: [
       {
@@ -59,9 +63,9 @@ export default function RootLayout({
     '@type': ['MovingCompany', 'LocalBusiness'],
     name: 'DCA Moving',
     image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&h=630&fit=crop',
-    url: 'https://dcamoving.com',
+    url: 'https://dcamoving.ca',
     telephone: '+14168327474',
-    email: 'info@dcamoving.com',
+    email: 'hello@dcamoving.ca',
     address: {
       '@type': 'PostalAddress',
       streetAddress: '53 Sherwood Park Dr',

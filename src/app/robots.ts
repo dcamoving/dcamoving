@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/preview'],
+        disallow: ['/api/'],
       },
       {
         userAgent: [
@@ -28,5 +28,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: '/',
       },
     ],
+    sitemap: 'https://dcamoving.ca/sitemap.xml',
+    host: 'https://dcamoving.ca',
   };
 }

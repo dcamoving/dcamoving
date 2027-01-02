@@ -5,17 +5,14 @@ export const metadata: Metadata = {
   title: 'White-Glove & Estate Moving | DCA Moving',
   description:
     'Private client moving services for luxury estates, fine art, antiques, and multi-residence transitions in Toronto & the GTA.',
+  alternates: {
+    canonical: '/white-glove',
+  },
 };
 
-export default function WhiteGlovePreviewPage() {
+export default function WhiteGlovePage() {
   return (
     <main id="main" className="bg-slate-950 font-sans text-slate-300 selection:bg-amber-500/30">
-      
-      {/* White-Glove Environment Banner */}
-      <div className="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 text-slate-950 py-2.5 text-center font-bold text-sm tracking-widest uppercase relative z-[9999] shadow-lg shadow-amber-500/20">
-        Private Client Services (Preview Environment)
-      </div>
-      
       <WhiteGloveHero />
       
       {/* Specialized Services */}

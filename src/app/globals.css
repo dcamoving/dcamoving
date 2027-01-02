@@ -21,8 +21,8 @@
   --gray-100: #f3f4f6;
   --star: #fbbf24;
 
-  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  --font-body: 'Inter', 'Helvetica Neue', sans-serif;
+  --font-display: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-body: var(--font-inter), 'Inter', 'Helvetica Neue', sans-serif;
 
   --radius: 16px;
   --radius-sm: 10px;

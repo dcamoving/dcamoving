@@ -103,9 +103,11 @@ export default function Header() {
               Get Free Estimate
             </HashLink>
             <button
+              type="button"
               className={`hamburger ${isMobileNavOpen ? 'is-open' : ''}`}
               aria-label={isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isMobileNavOpen}
+              aria-controls="mobile-nav"
               onClick={toggleMenu}
             >
               <span></span>
@@ -120,8 +122,8 @@ export default function Header() {
       <nav
         id="mobile-nav"
         className={`mobile-nav ${isMobileNavOpen ? 'is-open' : ''}`}
-        role="navigation"
         aria-label="Mobile navigation"
+        aria-hidden={!isMobileNavOpen}
       >
         <HashLink href="/#services" onClick={closeMenu}>
           Services

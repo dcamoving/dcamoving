@@ -11,14 +11,15 @@ export const RATE_LIMIT_ERROR_MESSAGE =
 const memoryIpStore = new Map<string, number>();
 
 function getSecret(): string {
-  return (
-    process.env.HUMAN_CHECK_SECRET ||
-    process.env.RESEND_API_KEY ||
-    'dca-moving-rate-limit-local-secret'
-  );
+  const secret = process.env.HUMAN_CHECK_SECRET || process.env.RESEND_API_KEY;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('HUMAN_CHECK_SECRET must be configured in production.');
+  }
+  return 'dca-moving-rate-limit-local-secret';
 }
 
-function getRedisConfig(): { url: string; token: string } | null {
+export function getRedisConfig(): { url: string; token: string } | null {
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
   if (!url || !token) return null;
@@ -26,13 +27,18 @@ function getRedisConfig(): { url: string; token: string } | null {
 }
 
 export function getClientIp(request: Request): string {
+  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
+  if (vercelForwarded) {
+    const first = vercelForwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
   const forwardedFor = request.headers.get('x-forwarded-for');
   if (forwardedFor) {
     const first = forwardedFor.split(',')[0]?.trim();
     if (first) return first;
   }
-  const realIp = request.headers.get('x-real-ip')?.trim();
-  if (realIp) return realIp;
   return 'unknown';
 }
 

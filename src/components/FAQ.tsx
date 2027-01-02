@@ -52,8 +52,11 @@ export default function FAQ() {
             return (
               <div key={idx} className={`faq-item ${isOpen ? 'is-open' : ''}`}>
                 <button
+                  id={`faq-btn-${idx}`}
+                  type="button"
                   className="faq-item__btn"
                   aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${idx}`}
                   onClick={() => toggleFAQ(idx)}
                 >
                   <span>{faq.q}</span>
@@ -70,8 +73,10 @@ export default function FAQ() {
                   </svg>
                 </button>
                 <div
+                  id={`faq-panel-${idx}`}
                   className="faq-item__answer"
                   role="region"
+                  aria-labelledby={`faq-btn-${idx}`}
                   style={{ display: isOpen ? 'block' : 'none' }}
                 >
                   <p>{faq.a}</p>
