@@ -35,7 +35,10 @@ export default function HowItWorks() {
         <div className="how__grid">
           {steps.map((step, idx) => (
             <div key={idx} className="how-step reveal">
-              <div className="how-step__number">{step.num}</div>
+              <div className="how-step__head">
+                <div className="how-step__number" aria-hidden="true">0{step.num}</div>
+                <span className="how-step__eyebrow">Step {step.num}</span>
+              </div>
               <h3 className="how-step__title">{step.title}</h3>
               <p className="how-step__desc">{step.desc}</p>
             </div>

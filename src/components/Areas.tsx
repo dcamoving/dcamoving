@@ -2,82 +2,98 @@ import Link from 'next/link';
 import HashLink from '@/components/HashLink';
 import { getServiceAreaSlugByName } from '@/lib/service-areas';
 
-export default function Areas() {
-  const chips = [
-    // Toronto & Core
-    'Toronto',
-    'Rosedale',
-    'Yorkville',
-    'Forest Hill',
-    'Bridle Path',
-    'Lawrence Park',
-    "Hogg's Hollow",
-    'Leaside',
-    'High Park',
-    'North York',
-    'Etobicoke',
-    'Scarborough',
-    // York Region
-    'Vaughan',
-    'Woodbridge',
-    'Concord',
-    'Thornhill',
-    'Richmond Hill',
-    'Markham',
-    'Stouffville',
-    'King City',
-    'Aurora',
-    'Newmarket',
-    // Durham Region
-    'Pickering',
-    'Ajax',
-    'Whitby',
-    'Oshawa',
-    'Clarington',
-    // Peel & Halton
-    'Mississauga',
-    'Brampton',
-    'Caledon',
-    'Oakville',
-    'Burlington',
-    'Milton',
-    'Halton Hills',
-    'Georgetown',
-    'Orangeville',
-    // Hamilton & Niagara
-    'Hamilton',
-    'Ancaster',
-    'Stoney Creek',
-    'Grimsby',
-    'St. Catharines',
-    'Niagara Falls',
-    'Niagara Region',
-    'Niagara-on-the-Lake',
-    'Welland',
-    // Waterloo, Wellington & Southwestern Ontario (within 200 km)
-    'Guelph',
-    'Kitchener',
-    'Waterloo',
-    'Cambridge',
-    'Brantford',
-    'Woodstock',
-    'Stratford',
-    'London',
-    // Simcoe, Kawarthas & East (within 200 km)
-    'Bradford',
-    'Innisfil',
-    'Barrie',
-    'Orillia',
-    'Collingwood',
-    'Peterborough',
-    'Kawartha Lakes',
-    'Cobourg',
-    'Belleville',
-    // Muskoka & Long-Distance
-    'Huntsville',
-    'Ottawa',
-  ];
+const AREA_GROUPS: { title: string; locations: string[] }[] = [
+  {
+    title: 'Toronto & Luxury Enclaves',
+    locations: [
+      'Bridle Path',
+      'Etobicoke',
+      'Forest Hill',
+      'High Park',
+      "Hogg's Hollow",
+      'Lawrence Park',
+      'Leaside',
+      'North York',
+      'Rosedale',
+      'Toronto',
+      'Yorkville',
+    ],
+  },
+  {
+    title: 'York Region',
+    locations: [
+      'Aurora',
+      'Concord',
+      'King City',
+      'Kleinburg',
+      'Markham',
+      'Newmarket',
+      'Richmond Hill',
+      'Stouffville',
+      'Thornhill',
+      'Vaughan',
+      'Woodbridge',
+    ],
+  },
+  {
+    title: 'Peel & Halton',
+    locations: [
+      'Burlington',
+      'Mississauga',
+      'Mississauga Road & Lorne Park',
+      'Oakville',
+    ],
+  },
+  {
+    title: 'Escarpment & Niagara Estates',
+    locations: [
+      'Ancaster',
+      'Niagara-on-the-Lake',
+    ],
+  },
+];
 
+const EXTENDED_AREAS = [
+  'Ajax',
+  'Barrie',
+  'Belleville',
+  'Bradford',
+  'Brampton',
+  'Brantford',
+  'Caledon',
+  'Cambridge',
+  'Clarington',
+  'Cobourg',
+  'Collingwood',
+  'Georgetown',
+  'Grimsby',
+  'Guelph',
+  'Halton Hills',
+  'Hamilton',
+  'Huntsville',
+  'Innisfil',
+  'Kawartha Lakes',
+  'Kitchener',
+  'London',
+  'Milton',
+  'Niagara Falls',
+  'Orangeville',
+  'Orillia',
+  'Oshawa',
+  'Ottawa',
+  'Peterborough',
+  'Pickering',
+  'Scarborough',
+  'St. Catharines',
+  'Stoney Creek',
+  'Stratford',
+  'Waterloo',
+  'Welland',
+  'Whitby',
+  'Woodstock',
+];
+
+export default function Areas() {
   return (
     <section id="areas" className="areas" aria-labelledby="areas-heading">
       <div className="container">
@@ -87,27 +103,50 @@ export default function Areas() {
             Serving Toronto &amp; Beyond
           </h2>
           <p className="section-subtitle">
-            From downtown condos to suburban homes. Local, long-distance, and everywhere in between.
+            Dedicated local moving guides across Toronto&apos;s premier enclaves, York Region,
+            Peel, Halton, and Niagara — plus long-distance moves across Ontario.
           </p>
         </div>
 
-        <div className="areas__chips reveal">
-          {chips.map((chip, idx) => {
-            const areaSlug = getServiceAreaSlugByName(chip);
-            if (areaSlug) {
-              return (
-                <Link key={idx} href={`/movers/${areaSlug}`} className="area-chip area-chip--page">
-                  {chip}
-                  <span className="area-chip__arrow" aria-hidden="true">→</span>
-                </Link>
-              );
-            }
-            return (
-              <HashLink key={idx} href="/#contact" className="area-chip">
-                {chip}
+        <div className="areas__groups reveal">
+          {AREA_GROUPS.map((group) => (
+            <div key={group.title} className="areas__group">
+              <h3 className="areas__group-title">{group.title}</h3>
+              <div className="areas__chips">
+                {group.locations.map((loc) => {
+                  const areaSlug = getServiceAreaSlugByName(loc);
+                  if (areaSlug) {
+                    return (
+                      <Link
+                        key={loc}
+                        href={`/movers/${areaSlug}`}
+                        className="area-chip area-chip--page"
+                      >
+                        {loc}
+                        <span className="area-chip__arrow" aria-hidden="true">→</span>
+                      </Link>
+                    );
+                  }
+                  return (
+                    <HashLink key={loc} href="/#contact" className="area-chip">
+                      {loc}
+                    </HashLink>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="areas__extended reveal">
+          <div className="areas__extended-label">Also Serving Across Southern Ontario &amp; Long-Distance</div>
+          <div className="areas__chips">
+            {EXTENDED_AREAS.map((city) => (
+              <HashLink key={city} href="/#contact" className="area-chip">
+                {city}
               </HashLink>
-            );
-          })}
+            ))}
+          </div>
         </div>
 
         <div className="areas__map reveal">

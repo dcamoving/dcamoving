@@ -212,22 +212,58 @@ export default function TradePage() {
               <span className="wg-serif-accent text-amber-400">We handle the move.</span>
             </h1>
 
-            <p className="text-base md:text-lg text-slate-300 font-light leading-relaxed mb-7 max-w-xl">
+            <p className="text-base md:text-lg text-slate-300 font-light leading-relaxed mb-5 max-w-xl">
               Wrapped delivery, careful placement, and packaging taken away — scheduled directly
               with Denis. Built for interior designers, luxury furniture showrooms, custom makers,
               realtors, and stagers from Castlefield and King East to Yorkville, Rosedale, and
               Oakville.
             </p>
 
+            <div className="mb-6 rounded-xl border border-amber-500/30 bg-slate-900/75 p-4 sm:p-5 max-w-xl backdrop-blur-sm">
+              <p className="text-xs font-semibold uppercase tracking-widest text-amber-400 mb-2.5">
+                What Our Trade Partnership Includes
+              </p>
+              <ul className="space-y-1.5 text-sm text-slate-200 font-light leading-snug">
+                <li className="flex items-start gap-2">
+                  <span className="text-amber-400 font-bold" aria-hidden="true">✓</span>
+                  <span>
+                    <strong className="font-semibold text-white">Your brand protected in every home:</strong>{' '}
+                    Denis&apos;s own vetted crew (never subcontracted brokers), full floor and wall
+                    protection, and every box removed.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-amber-400 font-bold" aria-hidden="true">✓</span>
+                  <span>
+                    <strong className="font-semibold text-white">Priority scheduling direct with Denis:</strong>{' '}
+                    Locked install, photoshoot, and closing windows without dispatcher handoffs.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-amber-400 font-bold" aria-hidden="true">✓</span>
+                  <span>
+                    <strong className="font-semibold text-white">Preferred trade terms &amp; condo COIs:</strong>{' '}
+                    Bill your studio/showroom or your client directly, with fast COI coordination.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
             <div className="flex flex-wrap gap-3 mb-7">
               <a href="#trade-inquiry" className="wg-cta-btn lg:hidden">
-                Send a Trade Inquiry
+                Request Partner Rates
               </a>
               <a href="tel:+14168327474" className="btn btn--outline wg-cta-outline">
                 Call Denis: (416) 832-7474
               </a>
+              <a
+                href="mailto:hello@dcamoving.ca?subject=White-Glove%20Trade%20Delivery%20%2F%20Partner%20Account"
+                className="btn btn--outline"
+              >
+                Email Your Pickup List
+              </a>
               <Link href="/white-glove" className="btn btn--outline">
-                White-Glove Estate Moving
+                Full Estate Moves
               </Link>
             </div>
 
@@ -349,7 +385,13 @@ export default function TradePage() {
           </p>
           <div className="wg-cta-actions">
             <a href="#trade-inquiry" className="wg-cta-btn">
-              Send a Trade Inquiry
+              Request Partner Rates &amp; Availability
+            </a>
+            <a
+              href="mailto:hello@dcamoving.ca?subject=White-Glove%20Trade%20Delivery%20%2F%20Partner%20Account"
+              className="btn btn--outline wg-cta-outline"
+            >
+              Email Your Pickup List
             </a>
             <a href="tel:+14168327474" className="btn btn--outline wg-cta-outline">
               Call Denis: (416) 832-7474

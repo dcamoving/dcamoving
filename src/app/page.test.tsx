@@ -21,8 +21,8 @@ describe('Home Page', () => {
 });
 
 describe('GTA Local SEO Service Areas', () => {
-  it('defines 20 valid, unique neighborhood pages with valid cross-links and canonical facts', () => {
-    expect(SERVICE_AREAS).toHaveLength(20);
+  it('defines 28 valid, unique neighborhood pages with valid cross-links and canonical facts', () => {
+    expect(SERVICE_AREAS).toHaveLength(28);
     const seen = new Set<string>();
 
     for (const area of SERVICE_AREAS) {

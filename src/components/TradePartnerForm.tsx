@@ -102,7 +102,7 @@ export default function TradePartnerForm() {
             </svg>
           </div>
           <h3 className="wg-form-title" style={{ color: '#fbbf24', marginBottom: '12px' }}>
-            Trade Inquiry Received
+            Partner Request Received
           </h3>
           <p style={{ color: '#cbd5e1', lineHeight: '1.6', fontWeight: 300, marginInline: 'auto' }}>
             Denis has received your details and will follow up directly to confirm timing, access,
@@ -112,9 +112,10 @@ export default function TradePartnerForm() {
       ) : (
         <form onSubmit={handleSubmit}>
           <div className="wg-form-header">
-            <h3 className="wg-form-title">Send a Trade Inquiry</h3>
+            <h3 className="wg-form-title">Book Delivery or Partner Account</h3>
             <p className="wg-form-subtitle">
-              Direct scheduling with Denis for designers, showrooms, realtors &amp; stagers.
+              White-glove client deliveries, showroom pickups, and priority trade rates — scheduled
+              directly with Denis.
             </p>
           </div>
 
@@ -317,7 +318,7 @@ export default function TradePartnerForm() {
                 className="wg-form-submit"
                 disabled={loading || !humanToken}
               >
-                {loading ? 'Sending...' : 'Send Trade Inquiry'}
+                {loading ? 'Sending...' : 'Request Partner Rates & Availability'}
               </button>
             </div>
           </div>

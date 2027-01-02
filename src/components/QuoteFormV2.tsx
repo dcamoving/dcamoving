@@ -178,7 +178,7 @@ export default function QuoteFormV2({ idPrefix = 'q' }: { idPrefix?: string }) {
 
         {status === 'success' ? (
           <div className="quote__form" style={{ textAlign: 'center', color: '#fff', padding: '60px 0', display: 'block' }}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="#FF7A1A" strokeWidth="2" style={{ width: '64px', height: '64px', margin: '0 auto 16px' }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#D4942A" strokeWidth="2" style={{ width: '64px', height: '64px', margin: '0 auto 16px' }}>
               <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
               <polyline points="22 4 12 14.01 9 11.01" />
             </svg>

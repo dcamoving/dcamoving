@@ -1164,10 +1164,458 @@ export const SERVICE_AREAS: ServiceArea[] = [
     "nearbySlugs": [
       "oakville",
       "mississauga",
-      "etobicoke",
-      "toronto"
+      "ancaster",
+      "etobicoke"
     ],
     "isLuxuryEstateMarket": false
+  },
+  {
+    "slug": "mississauga-road",
+    "name": "Mississauga Road & Lorne Park",
+    "region": "Peel Region",
+    "metaTitle": "Mississauga Road & Lorne Park Movers | DCA Moving",
+    "metaDescription": "White-glove estate movers for Mississauga Road, Doulton Estates, Lorne Park and Mineola. Owner-operated since 2017. (416) 832-7474.",
+    "heroEyebrow": "Mississauga Road & Lorne Park",
+    "heroTitle": "White-glove estate moving along Mississauga Road, Lorne Park & Mineola",
+    "heroSubtitle": "Discreet, owner-led moving for Doulton Estates, Credit River gated properties and custom homes in Lorne Park and Mineola.",
+    "localIntro": [
+      "The Mississauga Road corridor—spanning Doulton Estates, Lorne Park, Mineola and Credit River ravine estates—is home to some of the largest custom residences in the Greater Toronto Area. These properties combine long gated drives, multi-level stone foyers, custom millwork and high-value furnishings that require white-glove discipline.",
+      "Denis conducts in-home walkthroughs personally so crew sizing, floor runners, banister wraps, custom crating and multi-day staging are planned around your home's architecture rather than guessed over the phone."
+    ],
+    "highlights": [
+      {
+        "title": "Doulton Estates & Credit River access",
+        "desc": "Gated driveways, circular stone pavers and manicured grounds require clean truck positioning and careful coordination so nothing on the exterior is disturbed."
+      },
+      {
+        "title": "Marble foyers, custom millwork & art",
+        "desc": "Every hardwood stair, marble landing and oversized entryway is protected before the first piece moves, with custom crating available for fine art and heirlooms."
+      },
+      {
+        "title": "Discreet, owner-led execution",
+        "desc": "Denis oversees planning directly with your family, realtor or estate manager—no subcontracted crews and NDAs available on request."
+      }
+    ],
+    "serviceFocus": [
+      "White-Glove Estate Relocation",
+      "Fine Art & Antique Crating",
+      "Full-Service Packing & Placement",
+      "GTA & Niagara Estate Moves"
+    ],
+    "faqs": [
+      {
+        "question": "Do you handle large gated estates along Mississauga Road and Doulton Drive?",
+        "answer": "Yes. Denis walks through the property in advance to plan multi-truck staging, specialty wrapping and room-by-room placement."
+      },
+      {
+        "question": "Can you move fine art, grand pianos and custom designer furniture in Lorne Park?",
+        "answer": "Yes. Tell Denis about specialty pieces during your estimate so we bring custom crates, padded blankets and the right crew."
+      },
+      {
+        "question": "Do you offer full packing and aesthetic unpacking for Mineola and Lorne Park homes?",
+        "answer": "Yes. We can pack your entire home ahead of moving day and place every item according to your floor plan."
+      }
+    ],
+    "nearbySlugs": [
+      "mississauga",
+      "oakville",
+      "etobicoke",
+      "burlington"
+    ],
+    "isLuxuryEstateMarket": true,
+    "featuredReviewName": "Sharone Benegbi"
+  },
+  {
+    "slug": "kleinburg",
+    "name": "Kleinburg",
+    "region": "York Region",
+    "metaTitle": "Kleinburg Estate Movers | White-Glove Care | DCA Moving",
+    "metaDescription": "Owner-operated Kleinburg movers for Copper Creek, custom estates and fine furnishings. 5.0★ on Google, 200+ reviews. (416) 832-7474.",
+    "heroEyebrow": "Kleinburg Estate Movers",
+    "heroTitle": "Kleinburg estate & custom home moves, minutes from our Concord base",
+    "heroSubtitle": "From Copper Creek and Islington Avenue estates to new luxury custom builds across Kleinburg — owner-operated white-glove care.",
+    "localIntro": [
+      "Kleinburg blends historic village charm with expansive custom-built estates across Copper Creek, Kleinburg Crown Estates and surrounding ravine lots. Many residences feature double-height foyers, grand curved staircases, imported stonework and curated designer furniture.",
+      "Because DCA Moving operates out of neighbouring Concord just minutes away, Denis can conduct thorough in-home walkthroughs quickly and dispatch a dedicated crew that treats every floor, banister and piece of custom millwork as if it were their own."
+    ],
+    "highlights": [
+      {
+        "title": "Minutes from our Concord headquarters",
+        "desc": "Short dispatch distance means punctual morning arrivals, easy pre-move walkthroughs and seamless multi-day packing schedules."
+      },
+      {
+        "title": "Custom-build floor & staircase protection",
+        "desc": "New white oak floors, wrought-iron railings and double-height foyers are protected with heavy runners and corner guards from start to finish."
+      },
+      {
+        "title": "Designer & showroom delivery support",
+        "desc": "Furnishing a newly completed Kleinburg home? We work directly with homeowners and interior designers for white-glove delivery and placement."
+      }
+    ],
+    "serviceFocus": [
+      "White-Glove Estate Moving",
+      "Custom-Home & New-Build Protection",
+      "Fine Art & Designer Furniture Care",
+      "Full-Service Packing & Unpacking"
+    ],
+    "faqs": [
+      {
+        "question": "How close is DCA Moving to Kleinburg?",
+        "answer": "Our headquarters is at 53 Sherwood Park Dr in Concord—just minutes from Kleinburg—making in-home walkthroughs and on-time morning arrivals effortless."
+      },
+      {
+        "question": "Can you protect brand-new hardwood and stonework in a custom Kleinburg home?",
+        "answer": "Yes. Floor runners, stair protection, door-jamb guards and thick padded furniture blankets are standard on every estate move."
+      },
+      {
+        "question": "Do you coordinate moves from Toronto or Woodbridge into Kleinburg?",
+        "answer": "Yes. Many of our clients upgrade from Toronto, Thornhill or Woodbridge into Kleinburg, and we plan single-day or multi-day transitions around closing times."
+      }
+    ],
+    "nearbySlugs": [
+      "vaughan",
+      "woodbridge",
+      "king-city",
+      "concord"
+    ],
+    "isLuxuryEstateMarket": true,
+    "featuredReviewName": "Douglas & Marina S"
+  },
+  {
+    "slug": "woodbridge",
+    "name": "Woodbridge",
+    "region": "York Region",
+    "metaTitle": "Woodbridge Movers | Custom Homes & Estates | DCA Moving",
+    "metaDescription": "Trusted Woodbridge movers for National Estates, Weston Downs and Pine Valley homes. Owner-operated since 2017. Call (416) 832-7474.",
+    "heroEyebrow": "Woodbridge Movers",
+    "heroTitle": "Woodbridge custom homes & family moves, led by Denis",
+    "heroSubtitle": "Serving National Estates, Weston Downs, Pine Valley and Islington Woods with careful wrapping, honest rates and 200+ five-star reviews.",
+    "localIntro": [
+      "Woodbridge homes—from National Estates and Weston Downs to Pine Valley and Vellore Village—often feature generous square footage, heavy solid-wood or Italian furnishings, finished basements and multi-generational households that demand disciplined loading.",
+      "With DCA Moving headquartered right next door in Concord, Denis meets Woodbridge homeowners personally, maps out oversized pieces and staircase turns in advance, and delivers damage-free results without surprise add-ons."
+    ],
+    "highlights": [
+      {
+        "title": "Heavy custom & Italian furnishings",
+        "desc": "Oversized dining tables, marble consoles, display cabinets and sectional sofas are blanket-wrapped, shrink-wrapped and disassembled safely where needed."
+      },
+      {
+        "title": "Local Concord dispatch, zero delays",
+        "desc": "Being minutes away keeps start times sharp across Highway 7, Pine Valley, Weston Road and Rutherford corridors."
+      },
+      {
+        "title": "Honest, transparent estimates",
+        "desc": "Clear hourly rates and an owner-led walkthrough mean what Denis quotes is what you pay on moving day."
+      }
+    ],
+    "serviceFocus": [
+      "Estate & Custom Home Moving",
+      "Full-Service Packing & Unpacking",
+      "Heavy & Fine Furniture Protection",
+      "GTA & Long-Distance Relocations"
+    ],
+    "faqs": [
+      {
+        "question": "Do you move large homes in National Estates and Weston Downs?",
+        "answer": "Yes. We regularly move 4- to 6-bedroom custom homes across Woodbridge with full floor protection, wrapping and room-by-room placement."
+      },
+      {
+        "question": "Will Denis come out for a free in-home estimate in Woodbridge?",
+        "answer": "Yes. Call (416) 832-7474 or request a quote online and Denis will arrange a walkthrough at your home."
+      },
+      {
+        "question": "Can you help move between Woodbridge and Kleinburg, King City or Toronto?",
+        "answer": "Yes. We handle local York Region moves as well as moves to and from Toronto, Muskoka and across Ontario."
+      }
+    ],
+    "nearbySlugs": [
+      "vaughan",
+      "kleinburg",
+      "concord",
+      "etobicoke"
+    ],
+    "isLuxuryEstateMarket": true,
+    "featuredReviewName": "Vladimir Samoilov"
+  },
+  {
+    "slug": "concord",
+    "name": "Concord",
+    "region": "York Region",
+    "metaTitle": "Concord Movers | Home & Commercial Moving | DCA Moving",
+    "metaDescription": "Based right in Concord at 53 Sherwood Park Dr. Local home, condo and commercial movers serving Vaughan and the GTA. (416) 832-7474.",
+    "heroEyebrow": "Concord Home Base",
+    "heroTitle": "Concord residential, showroom & office moves from your local neighbours",
+    "heroSubtitle": "Headquartered right at 53 Sherwood Park Dr in Concord — fast dispatch for local homes, executive offices and trade showrooms.",
+    "localIntro": [
+      "Concord is DCA Moving's home base. From established residential pockets near Dufferin and Bathurst to Vaughan Metropolitan Centre condos and the thriving furniture, design and commercial corridors along Highway 7, Keele and Bowes Road, we know every block firsthand.",
+      "Whether you are moving a family residence, relocating an executive office suite after hours or partnering with a local showroom for white-glove client deliveries, Denis oversees every job directly."
+    ],
+    "highlights": [
+      {
+        "title": "Headquartered at 53 Sherwood Park Dr",
+        "desc": "Our local Concord base gives residential and commercial clients rapid estimates, punctual morning starts and direct access to Denis."
+      },
+      {
+        "title": "Office, suite & showroom relocations",
+        "desc": "We schedule commercial and trade moves around working hours to protect desks, display pieces and IT equipment with minimal downtime."
+      },
+      {
+        "title": "VMC condos & nearby family homes",
+        "desc": "Experienced with Vaughan Metropolitan Centre elevator bookings as well as detached homes in neighbouring Thornhill and Vaughan."
+      }
+    ],
+    "serviceFocus": [
+      "Local Home & Condo Moving",
+      "Office & Commercial Relocations",
+      "Showroom & Trade White-Glove Delivery",
+      "Packing & Storage Coordination"
+    ],
+    "faqs": [
+      {
+        "question": "Where is DCA Moving located in Concord?",
+        "answer": "We are based at 53 Sherwood Park Dr, Concord, ON L4K 4X7, serving Concord, Vaughan and the entire Greater Toronto Area since 2017."
+      },
+      {
+        "question": "Do you handle commercial office and furniture showroom moves in Concord?",
+        "answer": "Yes. We relocate offices after hours to limit downtime and partner with local showrooms and designers for white-glove delivery."
+      },
+      {
+        "question": "How quickly can I book a Concord or Vaughan estimate?",
+        "answer": "Call Denis directly at (416) 832-7474 or submit our online form for a prompt response and clear quote."
+      }
+    ],
+    "nearbySlugs": [
+      "vaughan",
+      "thornhill",
+      "woodbridge",
+      "north-york"
+    ],
+    "isLuxuryEstateMarket": false,
+    "featuredReviewName": "Susanna Beyn"
+  },
+  {
+    "slug": "stouffville",
+    "name": "Stouffville",
+    "region": "York Region",
+    "metaTitle": "Stouffville Movers | Estates & Acreage Homes | DCA Moving",
+    "metaDescription": "Owner-operated Stouffville movers for Ballantrae, estate lots and GTA relocations. 5.0★ on Google, 200+ reviews. (416) 832-7474.",
+    "heroEyebrow": "Stouffville & Ballantrae Movers",
+    "heroTitle": "Stouffville estates, Ballantrae & family homes moved with precision",
+    "heroSubtitle": "Serving Ballantrae, Stouffville estate subdivisions and acreage properties with white-glove care and transparent pricing.",
+    "localIntro": [
+      "Whitchurch-Stouffville combines private multi-acre estate homes and golf-community residences in Ballantrae with newer executive homes around Ninth Line and Hoover Park. Moving larger rural-suburban properties often involves multi-car garages, workshop gear, patio sets and extensive interiors.",
+      "Denis scopes every Stouffville move thoroughly in advance so truck capacity, crew count and packing days are matched to your full inventory—never rushed and never outsourced to brokers."
+    ],
+    "highlights": [
+      {
+        "title": "Ballantrae & estate-lot planning",
+        "desc": "Long driveways, detached outbuildings and large interiors are walked through ahead of time so loading flows in a disciplined sequence."
+      },
+      {
+        "title": "Full packing & white-glove wrapping",
+        "desc": "Every room, china cabinet, artwork and custom furniture piece is wrapped, cushioned and placed cleanly in your new home."
+      },
+      {
+        "title": "Direct GTA-to-Stouffville moves",
+        "desc": "Upgrading from Markham, Toronto or Richmond Hill into Stouffville? We align departure and arrival with your closing key release."
+      }
+    ],
+    "serviceFocus": [
+      "Estate & Acreage Home Moving",
+      "Full-Service Packing & Unpacking",
+      "White-Glove Furniture Protection",
+      "GTA & York Region Relocations"
+    ],
+    "faqs": [
+      {
+        "question": "Do you serve Ballantrae and rural estate lots in Whitchurch-Stouffville?",
+        "answer": "Yes. We move both custom estate properties on acreage and family homes across Stouffville with full floor and furniture protection."
+      },
+      {
+        "question": "Can you pack a large Stouffville home the day before moving day?",
+        "answer": "Yes. For 4+ bedroom homes and estates, we frequently schedule a dedicated packing day ahead of load day for a calm, organized move."
+      },
+      {
+        "question": "Are travel times and rates explained upfront for Stouffville?",
+        "answer": "Yes. Every estimate is transparent with zero hidden fees—call (416) 832-7474 or request a quote online."
+      }
+    ],
+    "nearbySlugs": [
+      "markham",
+      "aurora",
+      "richmond-hill",
+      "newmarket"
+    ],
+    "isLuxuryEstateMarket": true,
+    "featuredReviewName": "Laura M"
+  },
+  {
+    "slug": "newmarket",
+    "name": "Newmarket",
+    "region": "York Region",
+    "metaTitle": "Newmarket Movers | Stonehaven & Family Homes | DCA Moving",
+    "metaDescription": "Owner-operated Newmarket movers for Stonehaven, Woodland Hill and York Region homes. Honest hourly rates. Call (416) 832-7474.",
+    "heroEyebrow": "Newmarket Movers",
+    "heroTitle": "Newmarket homes & York Region moves, handled with care",
+    "heroSubtitle": "From Stonehaven executive homes and Woodland Hill to historic Main Street — honest pricing, careful crews and 200+ five-star reviews.",
+    "localIntro": [
+      "Newmarket offers a mix of spacious executive residences in Stonehaven-Wyndham, family homes in Woodland Hill and Summerhill Estates, and character properties near Historic Main Street.",
+      "Whether you are moving locally within northern York Region or relocating north along Highway 404 from Toronto, Richmond Hill or Aurora, Denis plans crew size, blankets and timing so moving day runs smoothly."
+    ],
+    "highlights": [
+      {
+        "title": "Stonehaven & executive home care",
+        "desc": "Large multi-level homes receive full floor runners, padded banister protection and careful wrapping on every piece of furniture."
+      },
+      {
+        "title": "Highway 404 & Simcoe corridor expertise",
+        "desc": "We regularly handle Toronto-to-Newmarket and Newmarket-to-Barrie/Muskoka moves with realistic scheduling around traffic and closings."
+      },
+      {
+        "title": "Owner-operated reliability since 2017",
+        "desc": "You deal directly with Denis from estimate through final placement—5.0 stars on Google across 200+ verified reviews."
+      }
+    ],
+    "serviceFocus": [
+      "Executive & Family Home Moving",
+      "Full-Service Packing & Unpacking",
+      "Toronto-to-Newmarket Relocations",
+      "Storage & POD Loading"
+    ],
+    "faqs": [
+      {
+        "question": "Do you move homes in Stonehaven and Woodland Hill?",
+        "answer": "Yes. We serve every Newmarket neighbourhood, including Stonehaven, Woodland Hill, Glenway and Summerhill Estates."
+      },
+      {
+        "question": "Can you move our family from Toronto or Vaughan up to Newmarket?",
+        "answer": "Yes. Northbound GTA moves along the 404 and 400 corridors are one of our most frequent routes."
+      },
+      {
+        "question": "How far ahead should we book a Newmarket move?",
+        "answer": "As soon as your closing or possession date is set—especially for month-end dates. Call (416) 832-7474 to check availability."
+      }
+    ],
+    "nearbySlugs": [
+      "aurora",
+      "king-city",
+      "stouffville",
+      "richmond-hill"
+    ],
+    "isLuxuryEstateMarket": false,
+    "featuredReviewName": "Olivia Corrado"
+  },
+  {
+    "slug": "ancaster",
+    "name": "Ancaster",
+    "region": "Hamilton & Escarpment",
+    "metaTitle": "Ancaster Estate Movers | GTA & Escarpment | DCA Moving",
+    "metaDescription": "White-glove Ancaster movers for custom estate homes, fine furnishings and GTA-to-Hamilton relocations. 5.0★ Google. (416) 832-7474.",
+    "heroEyebrow": "Ancaster Estate Movers",
+    "heroTitle": "Ancaster custom estates & GTA-to-Escarpment moves, executed cleanly",
+    "heroSubtitle": "White-glove moving for Ancaster Heights, Sulphur Springs, Old Ancaster and Hamilton Golf & Country Club estates.",
+    "localIntro": [
+      "Ancaster is the Hamilton escarpment's premier luxury enclave—known for custom estates in Ancaster Heights, tree-lined properties near the Hamilton Golf & Country Club, and private lots along Sulphur Springs and Mineral Springs.",
+      "Many homeowners relocate between Oakville, Burlington, Toronto and Ancaster for estate space and privacy. Because highway travel across the QEW and 403 leaves no room for under-scoping, Denis plans crew size, custom wrapping and arrival timing down to the hour."
+    ],
+    "highlights": [
+      {
+        "title": "Ancaster Heights & escarpment estates",
+        "desc": "Sloped drives, custom stonework and expansive multi-level interiors are protected with floor runners, banister wraps and methodical room sequencing."
+      },
+      {
+        "title": "Seamless GTA-to-Ancaster relocations",
+        "desc": "Moving from Toronto, Oakville or Mississauga to Ancaster? One dedicated DCA crew loads, transports and places every piece—zero transfers."
+      },
+      {
+        "title": "Fine art, antiques & full packing",
+        "desc": "Optional full-home packing and archival crating keep delicate collections safe from start to finish."
+      }
+    ],
+    "serviceFocus": [
+      "White-Glove Estate Moving",
+      "GTA-to-Ancaster Relocations",
+      "Fine Art & Heirloom Crating",
+      "Full-Service Packing & Placement"
+    ],
+    "faqs": [
+      {
+        "question": "Do you handle moves between Toronto, Oakville and Ancaster?",
+        "answer": "Yes. Your belongings stay on our dedicated truck with the same DCA crew from pickup to final placement in Ancaster."
+      },
+      {
+        "question": "Can you move high-value estates near the Hamilton Golf & Country Club?",
+        "answer": "Yes. Denis arranges a thorough pre-move walkthrough and provides white-glove floor protection, crating and packing as needed."
+      },
+      {
+        "question": "How do I get an accurate quote for an Ancaster move?",
+        "answer": "Submit your addresses and move date online or call Denis at (416) 832-7474 for a clear, itemized estimate."
+      }
+    ],
+    "nearbySlugs": [
+      "burlington",
+      "oakville",
+      "mississauga-road",
+      "niagara-on-the-lake"
+    ],
+    "isLuxuryEstateMarket": true,
+    "featuredReviewName": "Shirley Katz"
+  },
+  {
+    "slug": "niagara-on-the-lake",
+    "name": "Niagara-on-the-Lake",
+    "region": "Niagara Region",
+    "metaTitle": "Niagara-on-the-Lake Movers | Estate Moving | DCA Moving",
+    "metaDescription": "Dedicated white-glove movers between Toronto, the GTA and Niagara-on-the-Lake estates and Old Town homes. Call Denis at (416) 832-7474.",
+    "heroEyebrow": "Niagara-on-the-Lake Movers",
+    "heroTitle": "White-glove GTA & Niagara-on-the-Lake estate relocations",
+    "heroSubtitle": "Dedicated single-client trucks for Old Town heritage homes, Lakeshore Road estates and vineyard residences — zero shared loads.",
+    "localIntro": [
+      "Niagara-on-the-Lake draws discerning homeowners relocating from Toronto, Rosedale, Oakville and Mississauga into heritage residences in Old Town, waterfront estates along Lakeshore Road and private vineyard properties.",
+      "Unlike freight carriers that consolidate multiple households onto one trailer, DCA Moving runs dedicated, single-client trucks with the same trained crew wrapping, loading and placing your furnishings in Niagara-on-the-Lake."
+    ],
+    "highlights": [
+      {
+        "title": "Dedicated single-client estate trucks",
+        "desc": "Your furnishings never share space with another household and are never unloaded into a transfer warehouse."
+      },
+      {
+        "title": "Old Town heritage & Lakeshore care",
+        "desc": "Historic staircases, wide-plank floors, antique pieces and fine art receive museum-grade wrapping and floor protection."
+      },
+      {
+        "title": "Multi-residence & seasonal coordination",
+        "desc": "Splitting collections between a Toronto home and a Niagara-on-the-Lake residence? Denis plans multi-stop routing cleanly."
+      }
+    ],
+    "serviceFocus": [
+      "GTA-to-Niagara White-Glove Moving",
+      "Heritage & Lakeshore Estate Care",
+      "Fine Art & Wine-Country Relocations",
+      "Multi-Residence Split Moves"
+    ],
+    "faqs": [
+      {
+        "question": "Do you move directly from Toronto or Oakville to Niagara-on-the-Lake?",
+        "answer": "Yes. We run dedicated single-client moves directly between Toronto, the GTA and Niagara-on-the-Lake—often completed in one to two tightly scheduled days."
+      },
+      {
+        "question": "Will my furniture be mixed with other customers' loads?",
+        "answer": "Never. Your truck and crew are dedicated exclusively to your home from loading through final room placement."
+      },
+      {
+        "question": "Can you move antiques and artwork into an Old Town heritage home?",
+        "answer": "Yes. We bring custom protection for narrow heritage entries, delicate antiques and framed art, and can pack your entire residence beforehand."
+      }
+    ],
+    "nearbySlugs": [
+      "ancaster",
+      "burlington",
+      "oakville",
+      "toronto"
+    ],
+    "isLuxuryEstateMarket": true,
+    "featuredReviewName": "Bryan Passifiume"
   }
 ];
 

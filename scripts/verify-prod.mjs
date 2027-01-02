@@ -37,14 +37,22 @@ async function main() {
     '/movers/etobicoke',
     '/movers/north-york',
     '/movers/vaughan',
+    '/movers/kleinburg',
+    '/movers/woodbridge',
+    '/movers/concord',
     '/movers/thornhill',
     '/movers/richmond-hill',
     '/movers/markham',
+    '/movers/stouffville',
     '/movers/king-city',
     '/movers/aurora',
+    '/movers/newmarket',
     '/movers/oakville',
     '/movers/burlington',
     '/movers/mississauga',
+    '/movers/mississauga-road',
+    '/movers/ancaster',
+    '/movers/niagara-on-the-lake',
   ];
   for (const path of ['/', '/white-glove', '/trade', '/contact', '/privacy', '/robots.txt', '/sitemap.xml', ...localAreaRoutes]) {
     const r = await fetch(`${BASE_URL}${path}`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(8000) });
